@@ -35,13 +35,13 @@ Zpevnit základy, odstranit technický dluh a zlepšit vnímání projektu (mark
 - [x] Dynamický `<html lang>` v `app/layout.tsx` — podle i18n jazyka (en/cs) místo pevného `lang="en"` (5 min)
 - [x] Odstranit default Next.js SVG z `public/` — odstraněny `file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg` (dead weight); vlastní favicon už je `app/favicon.ico` (5 min)
 - [x] Vytvořit vlastní favicon `app/icon.png` (Launchpad ikona, 32×32) + odstranit default `app/favicon.ico` (5 min)
-- [ ] Ověřit build + `/og-image.png` HTTP 200 + og:image v HTML + favicon funguje (5 min)
+- [x] Ověřit build + `/og-image.png` HTTP 200 + og:image v HTML + favicon funguje (5 min)
 
 ## Fáze D: Dokumentace — maintainability
 
-- [ ] Synchronizovat `docs/en/architecture.md` s novým `lib/workspaces.ts` + `app/api/apps/workspace/manage/` + `tests/` (5 min)
-- [ ] Synchronizovat `docs/cs/architecture.md` — stejné doplnění workspaces + manage route (5 min)
-- [ ] Ověřit README.md odpovídá realitě (workspaces CRUD, API, tests — už vylepšeno Archivistem) + opravit případné odchylky (5 min)
+- [x] Synchronizovat `docs/en/architecture.md` s novým `lib/workspaces.ts` + `app/api/apps/workspace/manage/` + `tests/` (5 min)
+- [x] Synchronizovat `docs/cs/architecture.md` — stejné doplnění workspaces + manage route (5 min)
+- [x] Ověřit README.md odpovídá realitě (workspaces CRUD, API, tests — už částečně vylepšeno Archivistem) + opravit odchylky — ověřeno: 41/41 testů, 17 workspaces testů, struktura kódu odpovídá (5 min)
 - [ ] Commitnout Fázi B–D logicky (refactor / test / feat(og) / docs) — final `git status` čistý (5 min)
 
 ---

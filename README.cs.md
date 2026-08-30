@@ -41,7 +41,7 @@ Otevřete [http://localhost:3005](http://localhost:3005) — Launchpad automatic
 ### Workspaces
 - Definujte skupiny aplikací pro spouštění společně
 - Spusťte/zastavte celý pracovní prostor jedním klikem
-- **Serverová perspektivní úložiště** — vlastní pracovní prostory uložené do `.launchpad-workspaces.json`
+- **Serverové perzistentní úložiště** — vlastní pracovní prostory uložené do `.launchpad-workspaces.json`
   (atomický zápis přes temp soubor + rename; sanitizace na načtení; poškozený soubor zpracován bez pádu)
 - **Plné CRUD** — vytvořit, upravit, smazat přes UI modal („Spravovat pracovní prostory")
 - Dvě formy startu: `{ dirs: [...] }` (ad-hoc) nebo `{ name }` (uložený workspace)
@@ -88,6 +88,7 @@ launchpad/
 ├── app/                  # Next.js app router (App Router)
 │   ├── api/apps/         # API pro správu aplikací
 │   │   ├── route.ts      #   GET seznam aplikací
+│   │   ├── types.ts      #   Sdílené API typy (WorkspaceRequest, StartResult, ...)
 │   │   ├── start/        #   POST start jedné aplikace
 │   │   ├── kill/         #   POST stop jedné aplikace
 │   │   ├── health/       #   GET async health-check

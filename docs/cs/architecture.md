@@ -59,9 +59,23 @@ Launchpad je hybridní webová aplikace, která kombinuje Next.js frontend s Nod
   - Pošle SIGTERM, po časovém limitu přejde na SIGKILL
   - Vyčistí sledování procesu
 - **Kontrola zdravosti**: Dotazuje se na naslouchání na portu nebo vlastní health endpoint
-- **Podpora pracovních prostorů**: Skupiny aplikací pro kolektivní spuštění/zastavení
+- **Podpora pracovních prostorů**: Skupiny aplikací pro kolektivní spuštění/zastavení (`POST`/`DELETE /api/apps/workspace` přijímá buď `dirs`, nebo uložený `name`; ukládání/úpravy jdou přes CRUD manage routu)
 
-### 3. Správa logů (`app/api/apps/logs/*`)
+### 3. Uložiště pracovních prostorů (`lib/workspaces.ts`, `app/api/apps/workspace/manage/`)
+- **Perzistentní uložiště**: Uložené pracovní prostory žijí v `.launchpad-workspaces.json` (cesta přepsatelná přes `LAUNCHPAD_WORKSPACES_FILE`, výchozí `<cwd>/.launchpad-workspaces.json`)
+- **Atomický zápis**: Uloženo přes dočasný soubor + `rename()`, aby se zabránilo poškození při souběhu
+- **Graciézní odolnost vůči chybám**: Chybějící nebo poškozený JSON se načte jako prázdné uložiště (a při dalším uložení se přepíše); načtené záznamy se sanitizují (nevalidní se odfiltrují)
+- **Datový model**: Rozhraní `Workspace` — `name` (unikátní, case-sensitive), `dirs` (relativní cesty aplikací), volitelný `description`, `createdAt`/`updatedAt` (ISO 8601)
+- **Validace**: `WorkspaceValidationError` — name povinné, ≤64 znaků, omezená znaková sada; alespoň jeden neprázdný záznam v `dirs`; create odmítá duplicitní názvy
+- **CRUD API** (`POST /api/apps/workspace/manage`): tělo `{ action: 'create' | 'update' | 'delete', name, dirs?, description? }`
+  - `create` → vrací `{ ok, workspace }`; duplicitní název → 400
+  - `update` → aktualizuje `dirs`/`description`, zvyšuje `updatedAt`; neznámý název → 400
+  - `delete` → vrací `{ ok, removed }`; neznámý název → 404
+  - Chybějící/nevalidní `action` nebo `name` → 400; neznámá akce → 400
+  - Routa je chráněna `assertLocalhost` a je `force-dynamic`
+- **Unit testy**: `tests/workspaces.test.mjs` (17 testů přes `node --test`) pokrývající load/create/update/delete/get, dedup, validační chyby, odolnost vůči poškozenému souboru a round-trip perzistence
+
+### 4. Správa logů (`app/api/apps/logs/*`)
 - **Sledování logů**: Simulované `tail -f` prostřednictvím dotazování
   - Otevře logový soubor při spuštění procesu
   - Čte nové řádky v intervalech (250ms)
@@ -71,19 +85,19 @@ Launchpad je hybridní webová aplikace, která kombinuje Next.js frontend s Nod
 - **SSE Streamování**: Server-Sent Events pro aktualizace v reálném čase
 - **Stažení/Vymažení**: Operace File I/O pro trvalost logů
 
-### 4. Nastavení a Trvalost (`lib/root.ts`, `app/api/settings/*`)
+### 5. Nastavení a Trvalost (`lib/root.ts`, `app/api/settings/*`)
 - **Rozlišení cesty**: Priorita: query param → localStorage → proměnná prostředí → výchozí
 - **Validace**: Kontroluje, zda cesta existuje a je adresář
 - **Uložiště**: `localStorage.launchpad.root` a `launchpad.lang`
 - **Řetězec náhrad**: Poskytuje přechodné řešení pro lepší uživatelský zážitek
 
-### 5. Mezinárodní podpora (`lib/i18n.ts`)
+### 6. Mezinárodní podpora (`lib/i18n.ts`)
 - **Slovník**: Angličtina a čeština
 - **Detekce**: Čte z `localStorage` nebo výchozí angličtina
 - **Pomocník**: Funkce `translate(lang, key, ...args)`
 - **Komponenty**: Obálka `useCallback((k, ...a) => t(lang, k, ...a), [lang])`
 
-### 6. Uživatelské rozhraní (`app/page.tsx`)
+### 7. Uživatelské rozhraní (`app/page.tsx`)
 - **Hlavička**: Statistiky, ovládací prvky, přepínač jazyka, nastavení
 - **Mřížka aplikací**: Responsivní karty zobrazující stav/akce aplikací
 - **Omnibar**: Ctrl+K fuzzy vyhledávání podle názvu/cesty/štítků
@@ -186,8 +200,10 @@ const CUSTOM_PATTERNS = [/\\bcustom\\b/i];
 
 ### Přidání nových typů pracovních prostorů
 Upravte zpracování pracovních prostorů v:
-- `app/api/apps/workspace/route.ts`
-- UI komponentách v `app/page.tsx`
+- `app/api/apps/workspace/route.ts` (spuštění/zastavení podle `dirs` nebo `name`)
+- `app/api/apps/workspace/manage/route.ts` (CRUD nad uloženými pracovními prostory)
+- `lib/workspaces.ts` (datový model, validace, atomická perzistence)
+- UI komponentách v `app/page.tsx` (modal + ovládání spuštění/zastavení)
 
 ### Změna výchozí složky projektů
 Upravte `DEFAULT_ROOT` v `lib/root.ts`:

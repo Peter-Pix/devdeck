@@ -57,9 +57,24 @@ Launchpad is a hybrid web application that combines a Next.js frontend with a No
   - Sends SIGTERM, falls back to SIGKILL after timeout
   - Cleans up process tracking
 - **Health Check**: Polls port listening or custom health endpoint
-- **Workspace Support**: Groups applications for collective start/stop
+- **Workspace Support**: Groups applications for collective start/stop (`POST`/`DELETE /api/apps/workspace` accepts either `dirs` or a saved `name`; saving/editing goes through the CRUD manage route)
 
-### 3. Log Management (`app/api/apps/logs/*`)
+### 3. Workspace Storage (`lib/workspaces.ts`, `app/api/apps/workspace/manage/`)
+- **Persistent storage**: Saved workspaces live in `.launchpad-workspaces.json` (path overridable via `LAUNCHPAD_WORKSPACES_FILE`, default `<cwd>/.launchpad-workspaces.json`)
+- **Atomic writes**: Saved through a temp file + `rename()` to avoid corruption under concurrent access
+- **Graceful fault tolerance**: Missing or corrupt JSON loads as an empty store (and gets overwritten on next save); loaded records are sanitized (non-valid entries filtered out)
+- **Data model**: `Workspace` interface — `name` (unique, case-sensitive), `dirs` (relative app paths), optional `description`, `createdAt`/`updatedAt` (ISO 8601)
+- **Validation**: `WorkspaceValidationError` — name required, ≤64 chars, restricted charset; at least one non-empty `dirs` entry; create rejects duplicate names
+- **CRUD API** (`POST /api/apps/workspace/manage`): body `{ action: 'create' | 'update' | 'delete', name, dirs?, description? }`
+  - `create` → returns `{ ok, workspace }`; duplicate name → 400
+  - `update` → updates `dirs`/`description`, bumps `updatedAt`; unknown name → 400
+  - `delete` → returns `{ ok, removed }`; unknown name → 404
+  - Malformed/missing `action` or `name` → 400; unknown action → 400
+  - Route is localhost-guarded (`assertLocalhost`) and `force-dynamic`
+- **Unit tests**: `tests/workspaces.test.mjs` (17 tests via `node --test`) covering load/create/update/delete/get, dedup, validation errors, corrupt-file resilience and persistence round-trips
+
+### 4. Log Management (`app/api/apps/logs/*`)
+
 - **Log Tailing**: Simulated `tail -f` via polling
   - Opens log file when process starts
   - Reads new lines at intervals (250ms)
@@ -69,19 +84,19 @@ Launchpad is a hybrid web application that combines a Next.js frontend with a No
 - **SSE Streaming**: Server-Sent Events for real-time updates
 - **Download/Clear**: File I/O operations for log persistence
 
-### 4. Settings & Persistence (`lib/root.ts`, `app/api/settings/*`)
+### 5. Settings & Persistence (`lib/root.ts`, `app/api/settings/*`)
 - **Path Resolution**: Priority: query param → localStorage → env var → default
 - **Validation**: Checks path exists and is directory
 - **Storage**: `localStorage.launchpad.root` and `launchpad.lang`
 - **Fallback Chain**: Provides graceful degradation
 
-### 5. Internationalization (`lib/i18n.ts`)
+### 6. Internationalization (`lib/i18n.ts`)
 - **Dictionary**: English and Czech translations
 - **Detection**: Reads from `localStorage` or defaults to English
 - **Helper**: `translate(lang, key, ...args)` function
 - **Components**: Wrap with `useCallback((k, ...a) => t(lang, k, ...a), [lang])`
 
-### 6. UI Components (`app/page.tsx`)
+### 7. UI Components (`app/page.tsx`)
 - **Header**: Stats, controls, language toggle, settings
 - **Application Grid**: Responsive cards showing app status/actions
 - **Omnibar**: Ctrl+K fuzzy search across name/path/tags
@@ -184,8 +199,10 @@ const CUSTOM_PATTERNS = [/\\bcustom\\b/i];
 
 ### Adding New Workspace Types
 Modify workspace handling in:
-- `app/api/apps/workspace/route.ts`
-- UI components in `app/page.tsx`
+- `app/api/apps/workspace/route.ts` (launch/stop by `dirs` or `name`)
+- `app/api/apps/workspace/manage/route.ts` (CRUD over saved workspaces)
+- `lib/workspaces.ts` (storage model, validation, atomic persistence)
+- UI components in `app/page.tsx` (modal + launch/stop controls)
 
 ### Changing Default Projects Folder
 Modify `DEFAULT_ROOT` in `lib/root.ts`:

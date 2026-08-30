@@ -42,7 +42,7 @@ Zpevnit základy, odstranit technický dluh a zlepšit vnímání projektu (mark
 - [x] Synchronizovat `docs/en/architecture.md` s novým `lib/workspaces.ts` + `app/api/apps/workspace/manage/` + `tests/` (5 min)
 - [x] Synchronizovat `docs/cs/architecture.md` — stejné doplnění workspaces + manage route (5 min)
 - [x] Ověřit README.md odpovídá realitě (workspaces CRUD, API, tests — už částečně vylepšeno Archivistem) + opravit odchylky — ověřeno: 41/41 testů, 17 workspaces testů, struktura kódu odpovídá (5 min)
-- [ ] Commitnout Fázi B–D logicky (refactor / test / feat(og) / docs) — final `git status` čistý (5 min)
+- [x] Commitnout Fázi B–D logicky (refactor / test / feat(og) / docs) — final `git status` čistý (5 min)
 
 ---
 

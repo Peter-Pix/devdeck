@@ -6,6 +6,10 @@ import {
   deleteWorkspace,
   WorkspaceValidationError,
 } from '@/lib/workspaces';
+import {
+  errorMessage,
+  type WorkspaceManageRequest,
+} from '@/app/api/apps/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,8 +21,8 @@ export async function POST(req: Request) {
   const guard = assertLocalhost(req);
   if (guard) return guard;
 
-  let body: any = {};
-  try { body = await req.json(); } catch {}
+  let body: WorkspaceManageRequest = {};
+  try { body = (await req.json()) as WorkspaceManageRequest; } catch {}
 
   const action = body?.action;
   const name = body?.name;
@@ -58,12 +62,12 @@ export async function POST(req: Request) {
           { status: 400 }
         );
     }
-  } catch (e: any) {
+  } catch (e: unknown) {
     if (e instanceof WorkspaceValidationError) {
       return NextResponse.json({ error: e.message }, { status: 400 });
     }
     return NextResponse.json(
-      { error: e?.message ?? 'Neznámá chyba' },
+      { error: errorMessage(e) },
       { status: 500 }
     );
   }

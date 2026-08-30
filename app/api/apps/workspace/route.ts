@@ -1,14 +1,33 @@
 import { NextResponse } from 'next/server';
 import { spawn } from 'child_process';
-import { existsSync, openSync } from 'fs';
+import { openSync } from 'fs';
 import { join } from 'path';
 import { discoverApps } from '@/lib/discover';
 import { assertLocalhost } from '@/lib/guard';
 import { resolveRoot } from '@/lib/root';
 import { loadWorkspaces, type Workspace } from '@/lib/workspaces';
 import { killAppProcesses, validateAppDir } from '@/lib/process';
+import {
+  errorMessage,
+  type WorkspaceRequest,
+  type WorkspaceResponse,
+  type WorkspaceResultItem,
+} from '@/app/api/apps/types';
 
 export const dynamic = 'force-dynamic';
+
+/** Načte a zpracuje tělo requestu na WorkspaceRequest (dirs NEBO name). */
+function parseWorkspaceRequest(body: unknown): {
+  dirs?: string[];
+  name?: string;
+} {
+  if (body && typeof body === 'object') {
+    const b = body as WorkspaceRequest;
+    if (Array.isArray(b.dirs)) return { dirs: b.dirs };
+    if (typeof b.name === 'string') return { name: b.name };
+  }
+  return {};
+}
 
 /**
  * POST — spustí pracovní prostor (set adresářů) jedním klikem.
@@ -18,18 +37,19 @@ export async function POST(req: Request) {
   const guard = assertLocalhost(req);
   if (guard) return guard;
 
-  let body: any = {};
-  try { body = await req.json(); } catch {}
+  let raw: unknown = {};
+  try { raw = await req.json(); } catch {}
 
+  const body = parseWorkspaceRequest(raw);
   const root = resolveRoot(req);
   const apps = discoverApps(root);
-  const results: Record<string, any> = {};
+  const results: WorkspaceResponse['results'] = {};
 
   // Podpora dvou vstupních forem: přímé adresáře NEBO název uloženého prostoru.
   let dirs: string[] = [];
-  if (Array.isArray(body?.dirs)) {
+  if (body.dirs) {
     dirs = body.dirs;
-  } else if (typeof body?.name === 'string') {
+  } else if (body.name) {
     const saved = loadWorkspaces().workspaces.find((w: Workspace) => w.name === body.name);
     if (!saved) {
       return NextResponse.json(
@@ -71,8 +91,8 @@ export async function POST(req: Request) {
       });
       child.unref();
       results[dir] = { ok: true, started: true, log: logPath, pid: child.pid };
-    } catch (e: any) {
-      results[dir] = { ok: false, error: e.message };
+    } catch (e: unknown) {
+      results[dir] = { ok: false, error: errorMessage(e) };
     }
   }
 
@@ -87,17 +107,18 @@ export async function DELETE(req: Request) {
   const guard = assertLocalhost(req);
   if (guard) return guard;
 
-  let body: any = {};
-  try { body = await req.json(); } catch {}
+  let raw: unknown = {};
+  try { raw = await req.json(); } catch {}
 
+  const body = parseWorkspaceRequest(raw);
   const root = resolveRoot(req);
   const apps = discoverApps(root);
-  const results: Record<string, any> = {};
+  const results: WorkspaceResponse['results'] = {};
 
   let dirs: string[] = [];
-  if (Array.isArray(body?.dirs)) {
+  if (body.dirs) {
     dirs = body.dirs;
-  } else if (typeof body?.name === 'string') {
+  } else if (body.name) {
     const saved = loadWorkspaces().workspaces.find((w: Workspace) => w.name === body.name);
     if (!saved) {
       return NextResponse.json(
@@ -124,12 +145,13 @@ export async function DELETE(req: Request) {
 
     const app = apps.find((a) => a.dir === dir);
     const killed = killAppProcesses(appPath, app?.port ?? null);
-    results[dir] = {
+    const item: WorkspaceResultItem = {
       ok: true,
       killed: killed > 0,
       pids: killed,
       alreadyStopped: killed === 0 && !app?.running,
     };
+    results[dir] = item;
   }
 
   return NextResponse.json({ ok: true, results });

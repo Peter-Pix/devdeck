@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import { execSync } from 'child_process';
-import { getPortPid, isPidAlive, pidCwdMatches } from '@/lib/process';
-import { loadWorkspaces } from '@/lib/workspaces';
+import { getPortPid, isPidAlive, pidCwdMatches } from './process.ts';
+import { loadWorkspaces } from './workspaces.ts';
 
 export interface AppInfo {
   id: string;

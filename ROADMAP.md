@@ -34,7 +34,7 @@ Zpevnit základy, odstranit technický dluh a zlepšit vnímání projektu (mark
 - [x] Vytvořit OG image `public/og-image.png` (1200×630, dark + gold akcent, název Launchpad + tagline) — přes skript nebo nástroj (5 min)
 - [x] Dynamický `<html lang>` v `app/layout.tsx` — podle i18n jazyka (en/cs) místo pevného `lang="en"` (5 min)
 - [x] Odstranit default Next.js SVG z `public/` — odstraněny `file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg` (dead weight); vlastní favicon už je `app/favicon.ico` (5 min)
-- [ ] Vytvořit vlastní favicon `app/icon.png` (Launchpad ikona, 32×32) + odstranit default `app/favicon.ico` (5 min)
+- [x] Vytvořit vlastní favicon `app/icon.png` (Launchpad ikona, 32×32) + odstranit default `app/favicon.ico` (5 min)
 - [ ] Ověřit build + `/og-image.png` HTTP 200 + og:image v HTML + favicon funguje (5 min)
 
 ## Fáze D: Dokumentace — maintainability

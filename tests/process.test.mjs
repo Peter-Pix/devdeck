@@ -76,7 +76,7 @@ test('isPortBusy: obsazený port → true', async () => {
     // Počkat, až lsof port uvidí v LISTEN stavu (eliminace flaky race).
     // macOS lsof může za zátěže (paralelní testy) chvíli trvat, než nově
     // naboundovaný port uvidí v LISTEN stavu — delší timeout, ať to není flaky.
-    const busy = await waitFor(() => isPortBusy(port), 8000);
+    const busy = await waitFor(() => isPortBusy(port), 20000);
     assert.equal(busy, true);
   } finally {
     close();

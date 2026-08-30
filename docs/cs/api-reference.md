@@ -92,46 +92,130 @@ Zastaví spuštěnou aplikaci.
 - `500 Internal Server Error` pokud zastavení selže
 
 ### GET `/api/apps/workspace`
-Získá seznam definovaných pracovních prostorů.
+Získá seznam uložených (uživatelsky definovaných) pracovních prostorů.
 
 #### odpověď
 ```json
 {
-  "workspaces": [
+  "saved": [
     {
-      "name": string,           // Název pracovního prostoru
-      "apps": string[]          // Pole ID aplikací
+      "name": string,             // Název pracovního prostoru
+      "dirs": string[],           // Relativní adresáře aplikací (vůči kořenu projektů)
+      "description": string|null, // Volitelný popis / účel
+      "createdAt": string,        // ISO 8601 timestamp vytvoření
+      "updatedAt": string         // ISO 8601 timestamp poslední změny
     }
-  ]
+  ],
+  "count": number                 // Počet uložených pracovních prostorů
 }
 ```
 
 #### Příklad odpovědi
 ```json
 {
-  "workspaces": [
+  "saved": [
     {
       "name": "full-stack",
-      "apps": ["a1b2c3d4", "e5f6g7h8"]
+      "dirs": ["web/app", "api/server"],
+      "description": "Frontend + backend",
+      "createdAt": "2026-08-16T10:00:00.000Z",
+      "updatedAt": "2026-08-16T10:00:00.000Z"
     }
-  ]
+  ],
+  "count": 1
 }
 ```
 
 ### POST `/api/apps/workspace`
-Spustí všechny aplikace v pracovním prostoru.
+Spustí celý pracovní prostor jedním klikem (ad-hoc adresáře NEBO uložený pracovní prostor).
+
+#### Tělo požadavku — dvě formy
+```json
+{ "dirs": ["web/app", "api/server"] }   // ad-hoc množina adresářů
+```
+```json
+{ "name": "full-stack" }                 // odkaz na uložený pracovní prostor
+```
+
+#### odpověď
+```json
+{
+  "ok": true,
+  "results": {
+    "web/app": { "ok": true, "started": true, "log": "/abs/cesta/.launchpad.log", "pid": 1234 },
+    "api/server": { "ok": true, "alreadyRunning": true, "url": "http://localhost:3001" }
+  }
+}
+```
+
+#### Chyby
+- `400 Bad Request` — chybí `dirs`/`name`, prázdný seznam, nebo neplatný adresář aplikace
+- `404 Not Found` — uložený pracovní prostor `name` neexistuje
+- `500 Internal Server Error` — spuštění selže
+
+### DELETE `/api/apps/workspace`
+Zastaví celý pracovní prostor — ukončí všechny běžící procesy v něm (ad-hoc adresáře NEBO uložený pracovní prostor).
+
+#### Tělo požadavku — dvě formy
+```json
+{ "dirs": ["web/app", "api/server"] }
+```
+```json
+{ "name": "full-stack" }
+```
+
+#### odpověď
+```json
+{
+  "ok": true,
+  "results": {
+    "web/app": { "ok": true, "killed": true, "pids": 2 },
+    "api/server": { "ok": true, "alreadyStopped": true, "pids": 0 }
+  }
+}
+```
+
+#### Chyby
+- `400 Bad Request` — chybí `dirs`/`name`, prázdný seznam, nebo neplatný adresář aplikace
+- `404 Not Found` — uložený pracovní prostor `name` neexistuje
+
+### POST `/api/apps/workspace/manage`
+Správa uložených pracovních prostorů (perzistentní CRUD). Zapíše do `.launchpad-workspaces.json`
+(atomický zápis přes temp soubor + rename; sanitizace na načtení; poškozený soubor zpracován bez pádu).
 
 #### Tělo požadavku
 ```json
 {
-  "name": string   // Název pracovního prostoru
+  "action": "create" | "update" | "delete",
+  "name": "full-stack",   // povinné, unikátní, case-sensitive
+  "dirs": ["web/app", "api/server"],  // povinné pro create/update
+  "description": "Frontend + backend" // volitelné pro create/update
 }
 ```
 
-#### odpověď
-- `200 OK` při úspěchu
-- `400 Bad Request` pokud pracovní prostor nenalezen
-- `500 Internal Server Error` pokud spuštění selže
+#### odpověď (create/update)
+```json
+{
+  "ok": true,
+  "workspace": {
+    "name": "full-stack",
+    "dirs": ["web/app", "api/server"],
+    "description": "Frontend + backend",
+    "createdAt": "2026-08-16T10:00:00.000Z",
+    "updatedAt": "2026-08-16T10:00:00.000Z"
+  }
+}
+```
+
+#### odpověď (delete)
+```json
+{ "ok": true, "removed": "full-stack" }
+```
+
+#### Chyby
+- `400 Bad Request` — chybí `action`/`name`, validační chyba, nebo neznámá akce
+- `404 Not Found` — pracovní prostor `name` neexistuje (update/delete)
+- `500 Internal Server Error` — neočekávaná chyba
 
 ## Logy
 

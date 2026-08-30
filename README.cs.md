@@ -41,7 +41,13 @@ Otevřete [http://localhost:3005](http://localhost:3005) — Launchpad automatic
 ### Workspaces
 - Definujte skupiny aplikací pro spouštění společně
 - Spusťte/zastavte celý pracovní prostor jedním klikem
-- Uložte vlastní pracovní prostory pro různé workflow
+- **Serverová perspektivní úložiště** — vlastní pracovní prostory uložené do `.launchpad-workspaces.json`
+  (atomický zápis přes temp soubor + rename; sanitizace na načtení; poškozený soubor zpracován bez pádu)
+- **Plné CRUD** — vytvořit, upravit, smazat přes UI modal („Spravovat pracovní prostory")
+- Dvě formy startu: `{ dirs: [...] }` (ad-hoc) nebo `{ name }` (uložený workspace)
+- Sloučeno s workspaces deklarovanými v `package.json` (`launchpad.workspaces`) — server má přednost
+- `DELETE /api/apps/workspace` zastaví všechny běžící procesy v pracovním prostoru
+- Cestu úložiště lze přepsat proměnnou `LAUNCHPAD_WORKSPACES_FILE`
 
 ### Konfigurovatelná cesta k projektům
 - Klikněte na ⚙️ ozubené kolečko v pravém horním rohu
@@ -79,17 +85,32 @@ Otevřete [http://localhost:3005](http://localhost:3005) — Launchpad automatic
 ### Struktura kódu
 ```
 launchpad/
-├── app/                  # Next.js app router
-│   ├── api/              # API routes (apps, settings, logs)
+├── app/                  # Next.js app router (App Router)
+│   ├── api/apps/         # API pro správu aplikací
+│   │   ├── route.ts      #   GET seznam aplikací
+│   │   ├── start/        #   POST start jedné aplikace
+│   │   ├── kill/         #   POST stop jedné aplikace
+│   │   ├── health/       #   GET async health-check
+│   │   ├── logs/         #   GET stream/clear/download logů (SSE)
+│   │   └── workspace/    #   Workspace start/stop + CRUD
+│   ├── api/settings/     # GET/POST nastavení
 │   ├── layout.tsx        # kořenový layout
-│   └── page.tsx          # hlavní UI
+│   └── page.tsx          # hlavní UI (dashboard, omnibar)
 ├── lib/                  # sdílené utility
-│   ├── discover.ts       # auto-discovery aplikací
+│   ├── discover.ts       # auto-discovery (ps + lsof, 30× rychlejší)
+│   ├── workspaces.ts     # perzistentní úložiště pracovních prostorů (CRUD)
+│   ├── process.ts        # pomůcky pro procesy/spawn/kill
+│   ├── guard.ts          # guard na localhost
 │   ├── i18n.ts           # mezinárodní podpora (EN/CZ)
 │   ├── log-level.ts      # detekce úrovně logu
 │   └── root.ts           # konfigurace kořenové cesty
-├── public/               # statické soubory
-└── styles/               # globální CSS
+├── tests/                # testy (node --test, 41 celkem)
+│   ├── workspaces.test.mjs  # CRUD úložiště (17 testů)
+│   ├── discover.test.mjs
+│   ├── process.test.mjs
+│   └── guard.test.mjs
+├── app/globals.css       # globální CSS
+└── public/               # statické soubory (og-image, favicon)
 ```
 
 ### API reference

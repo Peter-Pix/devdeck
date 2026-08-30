@@ -92,46 +92,130 @@ Stop a running application.
 - `500 Internal Server Error` if stop fails
 
 ### GET `/api/apps/workspace`
-Get list of defined workspaces.
+Get the list of saved (user-defined) workspaces.
 
 #### Response
 ```json
 {
-  "workspaces": [
+  "saved": [
     {
-      "name": string,           // Workspace name
-      "apps": string[]          // Array of application IDs
+      "name": string,             // Workspace name
+      "dirs": string[],           // Relative app dirs (vs. projects root)
+      "description": string|null, // Optional purpose/description
+      "createdAt": string,        // ISO 8601 creation timestamp
+      "updatedAt": string         // ISO 8601 last modification timestamp
     }
-  ]
+  ],
+  "count": number                 // Number of saved workspaces
 }
 ```
 
 #### Example Response
 ```json
 {
-  "workspaces": [
+  "saved": [
     {
       "name": "full-stack",
-      "apps": ["a1b2c3d4", "e5f6g7h8"]
+      "dirs": ["web/app", "api/server"],
+      "description": "Frontend + backend",
+      "createdAt": "2026-08-16T10:00:00.000Z",
+      "updatedAt": "2026-08-16T10:00:00.000Z"
     }
-  ]
+  ],
+  "count": 1
 }
 ```
 
 ### POST `/api/apps/workspace`
-Start all applications in a workspace.
+Start an entire workspace (ad-hoc dirs or a saved workspace) in one click.
+
+#### Request Body — two forms
+```json
+{ "dirs": ["web/app", "api/server"] }   // ad-hoc set of directories
+```
+```json
+{ "name": "full-stack" }                 // reference a saved workspace
+```
+
+#### Response
+```json
+{
+  "ok": true,
+  "results": {
+    "web/app": { "ok": true, "started": true, "log": "/abs/path/.launchpad.log", "pid": 1234 },
+    "api/server": { "ok": true, "alreadyRunning": true, "url": "http://localhost:3001" }
+  }
+}
+```
+
+#### Errors
+- `400 Bad Request` — missing `dirs`/`name`, empty list, or invalid app dir
+- `404 Not Found` — saved workspace `name` does not exist
+- `500 Internal Server Error` — startup fails
+
+### DELETE `/api/apps/workspace`
+Stop an entire workspace — kills all running processes in it (ad-hoc dirs or a saved workspace).
+
+#### Request Body — two forms
+```json
+{ "dirs": ["web/app", "api/server"] }
+```
+```json
+{ "name": "full-stack" }
+```
+
+#### Response
+```json
+{
+  "ok": true,
+  "results": {
+    "web/app": { "ok": true, "killed": true, "pids": 2 },
+    "api/server": { "ok": true, "alreadyStopped": true, "pids": 0 }
+  }
+}
+```
+
+#### Errors
+- `400 Bad Request` — missing `dirs`/`name`, empty list, or invalid app dir
+- `404 Not Found` — saved workspace `name` does not exist
+
+### POST `/api/apps/workspace/manage`
+Manage saved workspaces (persistent CRUD). Writes to `.launchpad-workspaces.json`
+(atomic write via temp file + rename; sanitized on load; corrupt file handled gracefully).
 
 #### Request Body
 ```json
 {
-  "name": string   // Workspace name
+  "action": "create" | "update" | "delete",
+  "name": "full-stack",   // required, unique, case-sensitive
+  "dirs": ["web/app", "api/server"],  // required for create/update
+  "description": "Frontend + backend" // optional for create/update
 }
 ```
 
-#### Response
-- `200 OK` on success
-- `400 Bad Request` if workspace not found
-- `500 Internal Server Error` if startup fails
+#### Response (create/update)
+```json
+{
+  "ok": true,
+  "workspace": {
+    "name": "full-stack",
+    "dirs": ["web/app", "api/server"],
+    "description": "Frontend + backend",
+    "createdAt": "2026-08-16T10:00:00.000Z",
+    "updatedAt": "2026-08-16T10:00:00.000Z"
+  }
+}
+```
+
+#### Response (delete)
+```json
+{ "ok": true, "removed": "full-stack" }
+```
+
+#### Errors
+- `400 Bad Request` — missing `action`/`name`, validation error, or unknown action
+- `404 Not Found` — workspace `name` does not exist (update/delete)
+- `500 Internal Server Error` — unexpected failure
 
 ## Logs
 

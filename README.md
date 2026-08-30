@@ -117,7 +117,8 @@ See [CONTRIBUTING.en.md](docs/en/contributing.md) for detailed contributor guide
 launchpad/
 ├── app/                     # Next.js app router (App Router)
 │   ├── api/apps/            # App management API
-│   │   ├── route.ts         #   GET list / POST start
+│   │   ├── route.ts         #   GET list apps
+│   │   ├── types.ts         #   Shared API types (WorkspaceRequest, StartResult, ...)
 │   │   ├── start/           #   POST start single app
 │   │   ├── kill/            #   POST stop single app
 │   │   ├── health/          #   GET async health-check
@@ -136,10 +137,13 @@ launchpad/
 │   ├── i18n.ts              # Internationalization (EN/CZ)
 │   ├── log-level.ts         # Log level detection
 │   └── root.ts              # Root path configuration
-├── tests/                   # Node tests (node --test)
-│   └── workspaces.test.mjs  #   Workspace store CRUD tests (17/17)
-├── public/                  # Static assets
-└── styles/                  # Global CSS
+├── tests/                   # Node tests (node --test, 41 total)
+│   ├── workspaces.test.mjs  #   Workspace store CRUD (17 tests)
+│   ├── discover.test.mjs    #   Auto-discovery
+│   ├── process.test.mjs     #   Process/port helpers
+│   └── guard.test.mjs       #   localhost guard
+├── app/globals.css          # Global CSS
+├── public/                  # Static assets (og-image, favicon)
 ```
 
 ## ✅ Tests
@@ -151,7 +155,8 @@ npm test                  # all tests
 npm run test:workspaces  # workspace store tests only
 ```
 
-- `tests/workspaces.test.mjs` — **17/17 PASS** (create/update/delete/get/load, validation, atomic write)
+- **41/41 PASS** across 4 suites — `tests/workspaces.test.mjs` (17), `tests/discover.test.mjs`, `tests/process.test.mjs`, `tests/guard.test.mjs`
+- Workspace store tests cover create/update/delete/get/load, validation, atomic write
 - Uses `LAUNCHPAD_WORKSPACES_FILE` pointing to a temp dir — no touch of real data
 
 ## 🛡️ Security & Safety

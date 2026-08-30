@@ -14,7 +14,7 @@ Zpevnit základy, odstranit technický dluh a zlepšit vnímání projektu (mark
 
 > Nejdřív commitnout rozrobenou workspaces feature, ať nepřijdeme o hodiny práce. Tohle odemyká vše ostatní.
 
-- [ ] Commitnout workspaces feature: `git add lib/workspaces.ts app/api/apps/workspace/app/api/apps/workspace/manage/ tests/` + `git commit -m "feat: server-side perzistentní workspaces (CRUD API + stop)"` — ověřit, že zbývající diff je jen UI/dokumentace (5 min)
+- [x] Commitnout workspaces feature: `git add lib/workspaces.ts app/api/apps/workspace/app/api/apps/workspace/manage/ tests/` + `git commit -m "feat: server-side perzistentní workspaces (CRUD API + stop)"` — ověřit, že zbývající diff je jen UI/dokumentace (5 min)
 - [ ] Commitnout UI + i18n + dokumentaci: `git add app/ docs/ lib/i18n.ts lib/discover.ts .gitignore package.json` + `git commit -m "feat: workspace UI modal + i18n + user-guide"` — ověřit working tree je čistý (5 min)
 - [ ] Ověřit čistý stav: `git status` prázdný + `npm test` (17/17 PASS) + `npx tsc --noEmit` exit 0 (5 min)
 

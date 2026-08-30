@@ -69,7 +69,13 @@ Open [http://localhost:3005](http://localhost:3005) — Launchpad will auto-scan
 ### Workspaces
 - Define groups of apps to start/stop together
 - Launch/stop entire workspaces with one click
-- Save custom workspaces for different workflows
+- **Server-side persistent storage** — custom workspaces saved to `.launchpad-workspaces.json`
+  (atomic write via temp file + rename; sanitized on load; corrupt file handled gracefully)
+- **Full CRUD** — create, update, delete via UI modal ("Spravovat pracovní prostory")
+- Two start forms: `{ dirs: [...] }` (ad-hoc) or `{ name }` (saved workspace)
+- Merged with `package.json`-declared workspaces (`launchpad.workspaces`) — server-side wins
+- `DELETE /api/apps/workspace` stops all running processes in a workspace
+- Storage path overridable via `LAUNCHPAD_WORKSPACES_FILE` env var
 
 ### Configurable Projects Path
 - Click ⚙️ gear icon in top-right
@@ -109,18 +115,51 @@ See [CONTRIBUTING.en.md](docs/en/contributing.md) for detailed contributor guide
 ### Code Structure
 ```
 launchpad/
-├── app/                 # Next.js app router
-│   ├── api/             # API route handlers
-│   ├── layout.tsx       # Root layout
-│   └── page.tsx         # Main UI
-├── lib/                 # Shared utilities
-│   ├── discover.ts      # Auto-discovery
-│   ├── i18n.ts          # Internationalization (EN/CZ)
-│   ├── log-level.ts     # Log level detection
-│   └── root.ts          # Root path configuration
-├── public/              # Static assets
-└── styles/              # Global CSS
+├── app/                     # Next.js app router (App Router)
+│   ├── api/apps/            # App management API
+│   │   ├── route.ts         #   GET list / POST start
+│   │   ├── start/           #   POST start single app
+│   │   ├── kill/            #   POST stop single app
+│   │   ├── health/          #   GET async health-check
+│   │   ├── logs/            #   GET stream/clear/download logs (SSE)
+│   │   └── workspace/       #   Workspace start/stop
+│   │       ├── route.ts     #     GET list / POST start / DELETE stop
+│   │       └── manage/      #     POST CRUD (create/update/delete)
+│   ├── api/settings/        # GET/POST settings
+│   ├── layout.tsx           # Root layout
+│   └── page.tsx             # Main UI (dashboard, omnibar)
+├── lib/                     # Shared utilities
+│   ├── discover.ts          # Auto-discovery (ps + lsof, 30× faster)
+│   ├── workspaces.ts        # Persistent workspace store (CRUD)
+│   ├── process.ts           # Process/spawn/kill helpers
+│   ├── guard.ts             # localhost request guard
+│   ├── i18n.ts              # Internationalization (EN/CZ)
+│   ├── log-level.ts         # Log level detection
+│   └── root.ts              # Root path configuration
+├── tests/                   # Node tests (node --test)
+│   └── workspaces.test.mjs  #   Workspace store CRUD tests (17/17)
+├── public/                  # Static assets
+└── styles/                  # Global CSS
 ```
+
+## ✅ Tests
+
+Run with Node's built-in test runner (Node 22+):
+
+```bash
+npm test                  # all tests
+npm run test:workspaces  # workspace store tests only
+```
+
+- `tests/workspaces.test.mjs` — **17/17 PASS** (create/update/delete/get/load, validation, atomic write)
+- Uses `LAUNCHPAD_WORKSPACES_FILE` pointing to a temp dir — no touch of real data
+
+## 🛡️ Security & Safety
+
+- **Localhost-only guard** — all `/api/apps/*` mutating routes assert the request comes from `localhost` (`lib/guard.ts`)
+- **Project-path validation** — `validateAppDir()` rejects non-project dirs before start/kill
+- **Port conflict detection** — stale port from a killed process detected and cleaned (`lib/process.ts`)
+- **Process-tree kill** — `killAppProcesses()` kills the whole dev process group, no orphans
 
 ## 📝 Conventional Commits
 

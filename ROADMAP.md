@@ -26,7 +26,7 @@ Zpevnit základy, odstranit technický dluh a zlepšit vnímání projektu (mark
 ^- [x] Přidat unit testy pro `lib/discover.ts` — `tests/discover.test.mjs`: mock adresář s package.json (next/vite/node), ověřit `discoverApps()` vrací správný framework + devScript (5 min)
 - [x] Přidat unit testy pro `lib/process.ts` — `tests/process.test.mjs`: `isPortBusy`, `killAppProcesses`, `validateAppDir` (valid/invalid dir) (5 min)
 - [x] Přidat unit testy pro `lib/guard.ts` — `tests/guard.test.mjs`: `assertLocalhost` s mock Request (localhost ok, non-localhost → 403) (5 min)
-- [ ] Ověřit vše: `npm test` (všechny testy PASS) + `npx tsc --noEmit` exit 0 + `npm run build` PASS (5 min)
+- [x] Ověřit vše: `npm test` (všechny testy PASS) + `npx tsc --noEmit` exit 0 + `npm run build` PASS (5 min)
 
 ## Fáze C: Marketing — zlepšit vnímání projektu
 

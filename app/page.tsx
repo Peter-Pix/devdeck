@@ -90,6 +90,17 @@ export default function Home() {
   const [settingsError, setSettingsError] = useState<string | null>(null);
   const [settingsSaving, setSettingsSaving] = useState(false);
 
+  // Workspace manager state
+  const [wsManagerOpen, setWsManagerOpen] = useState(false);
+  const [savedWorkspaces, setSavedWorkspaces] = useState<Array<{ name: string; dirs: string[]; description?: string }>>([]);
+  const [editingWs, setEditingWs] = useState<{ name: string; dirs: string[]; description?: string } | null>(null);
+  const [wsFormName, setWsFormName] = useState('');
+  const [wsFormDirs, setWsFormDirs] = useState<string[]>([]);
+  const [wsFormDesc, setWsFormDesc] = useState('');
+  const [wsFormError, setWsFormError] = useState<string | null>(null);
+  const [wsFormSaving, setWsFormSaving] = useState(false);
+  const [stoppingWs, setStoppingWs] = useState(false);
+
   // Log drawer state
   const [logApp, setLogApp] = useState<AppInfo | null>(null);
   const [logEntries, setLogEntries] = useState<LogEntry[]>([]);
@@ -129,6 +140,20 @@ export default function Home() {
   }, [withRoot]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(withRoot('/api/apps/workspace'));
+        if (!cancelled && res.ok) {
+          const j = await res.json();
+          setSavedWorkspaces(j.saved || []);
+        }
+      } catch {}
+    })();
+    return () => { cancelled = true; };
+  }, [withRoot]);
 
   useEffect(() => {
     const t = setInterval(load, 10000);
@@ -303,6 +328,124 @@ export default function Home() {
       alert(`${t('error')} (workspace): ${e.message}`);
     } finally {
       setBusy(null);
+    }
+  };
+
+  /** Zastaví celý pracovní prostor jedním klikem (DELETE /api/apps/workspace). */
+  const stopWorkspace = async (name: string) => {
+    setStoppingWs(true);
+    try {
+      const res = await fetch(withRoot('/api/apps/workspace'), {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j.error || `HTTP ${res.status}`);
+      }
+      setTimeout(load, 1500);
+    } catch (e: any) {
+      alert(`${t('error')} (stop workspace): ${e.message}`);
+    } finally {
+      setStoppingWs(false);
+    }
+  };
+
+  /** Otevře manager — načte uložené prostory a nastaví prázdný formulář pro nový. */
+  const openWsManager = () => {
+    setWsManagerOpen(true);
+    setEditingWs(null);
+    setWsFormName('');
+    setWsFormDirs([]);
+    setWsFormDesc('');
+    setWsFormError(null);
+    // Načti uložené prostory (inline — loadSavedWorkspaces byl inlinován do useEffect)
+    fetch(withRoot('/api/apps/workspace'))
+      .then((res) => res.ok ? res.json() : null)
+      .then((j) => { if (j) setSavedWorkspaces(j.saved || []); })
+      .catch(() => {});
+  };
+
+  /** Otevře manager v režimu úprav. */
+  const editWs = (ws: { name: string; dirs: string[]; description?: string }) => {
+    setEditingWs(ws);
+    setWsFormName(ws.name);
+    setWsFormDirs([...ws.dirs]);
+    setWsFormDesc(ws.description || '');
+    setWsFormError(null);
+    setWsManagerOpen(true);
+  };
+
+  /** Uloží (vytvoří nebo aktualizuje) pracovní prostor. */
+  const saveWs = async () => {
+    if (!wsFormName.trim()) {
+      setWsFormError(t('workspaceEmptyName'));
+      return;
+    }
+    if (wsFormDirs.length === 0) {
+      setWsFormError(t('workspaceEmptyDirs'));
+      return;
+    }
+    setWsFormSaving(true);
+    setWsFormError(null);
+    try {
+      const action = editingWs ? 'update' : 'create';
+      const res = await fetch(withRoot('/api/apps/workspace/manage'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          name: wsFormName.trim(),
+          dirs: wsFormDirs,
+          description: wsFormDesc.trim() || undefined,
+        }),
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j.error || `HTTP ${res.status}`);
+      }
+      // Inline fetch (loadSavedWorkspaces byl inlinován do useEffect)
+      try {
+        const res = await fetch(withRoot('/api/apps/workspace'));
+        if (res.ok) {
+          const j = await res.json();
+          setSavedWorkspaces(j.saved || []);
+        }
+      } catch {}
+      setTimeout(load, 500); // obnov discover, aby se nové workspacy propsaly do AppInfo
+      setWsManagerOpen(false);
+    } catch (e: any) {
+      setWsFormError(e.message);
+    } finally {
+      setWsFormSaving(false);
+    }
+  };
+
+  /** Smaže pracovní prostor po potvrzení. */
+  const deleteWs = async (name: string) => {
+    if (!confirm(t('workspaceConfirmDelete', name))) return;
+    try {
+      const res = await fetch(withRoot('/api/apps/workspace/manage'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', name }),
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j.error || `HTTP ${res.status}`);
+      }
+      // Inline fetch (loadSavedWorkspaces byl inlinován do useEffect)
+      try {
+        const res = await fetch(withRoot('/api/apps/workspace'));
+        if (res.ok) {
+          const j = await res.json();
+          setSavedWorkspaces(j.saved || []);
+        }
+      } catch {}
+      setTimeout(load, 500);
+    } catch (e: any) {
+      alert(`${t('error')} (delete workspace): ${e.message}`);
     }
   };
 
@@ -504,31 +647,150 @@ export default function Home() {
         </div>
       )}
 
-      {workspaceNames.length > 0 && (
+      {(workspaceNames.length > 0 || savedWorkspaces.length > 0) && (
         <div className="workspaces">
-          <div className="workspaces-title">{t('workspaces')}</div>
+          <div className="workspaces-header">
+            <div className="workspaces-title">{t('workspaces')}</div>
+            <button className="btn ghost small" onClick={openWsManager}>
+              {t('manageWorkspaces')}
+            </button>
+          </div>
           <div className="workspaces-grid">
             {workspaceNames.map((name) => {
               const wApps = workspaceApps(name);
               const allRunning = wApps.length > 0 && wApps.every((a) => a.running);
+              const anyRunning = wApps.some((a) => a.running);
+              const isSaved = savedWorkspaces.some((sw) => sw.name === name);
               return (
                 <div key={name} className="workspace-card">
-                  <div className="workspace-name">{name}</div>
+                  <div className="workspace-name">
+                    {name}
+                    {isSaved ? null : <span className="workspace-badge">{t('workspaceFromPackageJson')}</span>}
+                  </div>
                   <div className="workspace-apps">
                     {wApps.map((a) => (
                       <span key={a.id} className={`workspace-app ${a.running ? 'running' : ''}`}>{a.name}</span>
                     ))}
                   </div>
-                  <button
-                    className="btn primary"
-                    onClick={() => startWorkspace(wApps.map((a) => a.dir))}
-                    disabled={busy === '__workspace__' || allRunning}
-                  >
-                    {allRunning ? t('allRunning') : busy === '__workspace__' ? t('starting') : t('startCount', wApps.length)}
-                  </button>
+                  <div className="workspace-buttons">
+                    <button
+                      className="btn primary"
+                      onClick={() => startWorkspace(wApps.map((a) => a.dir))}
+                      disabled={busy === '__workspace__' || allRunning}
+                    >
+                      {allRunning ? t('allRunning') : busy === '__workspace__' ? t('starting') : t('startCount', wApps.length)}
+                    </button>
+                    <button
+                      className="btn danger"
+                      onClick={() => stopWorkspace(name)}
+                      disabled={stoppingWs || !anyRunning}
+                      title={anyRunning ? t('stop') : ''}
+                    >
+                      {stoppingWs ? t('stopping') : t('stopCount', wApps.length)}
+                    </button>
+                  </div>
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* Workspace manager modal */}
+      {wsManagerOpen && (
+        <div className="modal-backdrop" onClick={() => setWsManagerOpen(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title">{t('manageWorkspaces')}</div>
+              <button className="btn ghost small" onClick={() => setWsManagerOpen(false)}>
+                {t('workspaceCancel')}
+              </button>
+            </div>
+            <div className="modal-body">
+              {/* Seznam uložených prostorů */}
+              {savedWorkspaces.length > 0 && (
+                <div className="ws-list">
+                  {savedWorkspaces.map((sw) => (
+                    <div key={sw.name} className="ws-list-item">
+                      <div className="ws-list-info">
+                        <div className="ws-list-name">{sw.name}</div>
+                        {sw.description && <div className="ws-list-desc">{sw.description}</div>}
+                        <div className="ws-list-dirs">
+                          {sw.dirs.map((d) => (
+                            <span key={d} className="ws-list-dir">{d}</span>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="ws-list-actions">
+                        <button className="btn ghost small" onClick={() => editWs(sw)}>
+                          {t('editWorkspace')}
+                        </button>
+                        <button className="btn danger small" onClick={() => deleteWs(sw.name)}>
+                          {t('deleteWorkspace')}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Formulář pro create/edit */}
+              <div className="ws-form">
+                <div className="ws-form-title">
+                  {editingWs ? t('editWorkspace') : t('newWorkspace')}
+                </div>
+                <label className="ws-label">
+                  {t('workspaceName')}
+                  <input
+                    className="input"
+                    type="text"
+                    value={wsFormName}
+                    onChange={(e) => setWsFormName(e.target.value)}
+                    disabled={!!editingWs}
+                    placeholder={t('workspaceName')}
+                  />
+                </label>
+                <label className="ws-label">
+                  {t('workspaceDescription')}
+                  <input
+                    className="input"
+                    type="text"
+                    value={wsFormDesc}
+                    onChange={(e) => setWsFormDesc(e.target.value)}
+                    placeholder={t('workspaceDescription')}
+                  />
+                </label>
+                <div className="ws-label">{t('workspacePickApps')}</div>
+                <div className="ws-pick">
+                  {data?.apps.map((a) => (
+                    <label key={a.id} className="ws-pick-item">
+                      <input
+                        type="checkbox"
+                        checked={wsFormDirs.includes(a.dir)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setWsFormDirs([...new Set([...wsFormDirs, a.dir])]);
+                          } else {
+                            setWsFormDirs(wsFormDirs.filter((d) => d !== a.dir));
+                          }
+                        }}
+                      />
+                      <span>{a.name}</span>
+                      <span className="ws-pick-dir">{a.dir}</span>
+                    </label>
+                  ))}
+                </div>
+                {wsFormError && <div className="error">{wsFormError}</div>}
+                <div className="ws-form-actions">
+                  <button className="btn primary" onClick={saveWs} disabled={wsFormSaving}>
+                    {t('workspaceSave')}
+                  </button>
+                  <button className="btn ghost" onClick={() => { setEditingWs(null); setWsFormName(''); setWsFormDirs([]); setWsFormDesc(''); setWsFormError(null); }}>
+                    {t('workspaceCancel')}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}

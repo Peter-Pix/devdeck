@@ -45,3 +45,6 @@ next-env.d.ts
 .launchpad-server.log
 launchpad.log
 *.log
+
+# launchpad workspace store (user data)
+.launchpad-workspaces.json

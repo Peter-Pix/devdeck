@@ -64,7 +64,15 @@ Stiskněte **Enter** pro spuštění vybrané aplikace.
 
 ### Pracovní prostory (⚡)
 Definované skupiny aplikací, které lze spustit/zastavit společně.
-Kliknutím na pracovní prostor spustíte všechny jeho členské aplikace jedním klikem.
+
+**Dva způsoby definice pracovního prostoru:**
+- **V `package.json` aplikace** — přidejte `"launchpad": { "workspaces": ["muj-prostor"] }` (společný název vytvoří prostor napříč aplikacemi).
+- **V Launchpadu (uložené prostory)** — klikněte na **� Spravovat pracovní prostory** v hlavičce. Uložené prostory jsou uloženy v `.launchpad-workspaces.json` v kořenu Launchpadu a fungují bez úprav `package.json`.
+
+**Spuštění a zastavení:**
+- ▶ Spustit (N) — spustí všechny členské aplikace jedním klikem.
+- ⏹ Zastavit (N) — zastaví všechny běžící procesy v prostoru jedním klikem.
+- Pokud všechny aplikace v prostoru již běží, tlačítko Start je neaktivní (zobrazuje "Vše běží ✓").
 
 ### Zásuvka s logy
 Otevře se po kliknutí na tlačítko ⎇ Log na kartě aplikace:

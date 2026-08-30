@@ -63,8 +63,16 @@ Instant fuzzy search across:
 Press **Enter** to start the selected application.
 
 ### Workspaces (⚡)
-Defined groups of applications that can be started/stopped together.
-Click a workspace to launch all its member apps with one click.
+Defined groups of apps that can be started/stopped together.
+
+**Two ways to define a workspace:**
+- **In the app's `package.json`** — add `"launchpad": { "workspaces": ["my-workspace"] }` (shared name creates a workspace across apps).
+- **In Launchpad (saved workspaces)** — click **⚙ Manage workspaces** in the header. Saved workspaces are stored in `.launchpad-workspaces.json` at Launchpad root and work without modifying each project's `package.json`.
+
+**Start and stop:**
+- ▶ Start (N) — starts all member apps with one click.
+- � Stop (N) — kills all running processes in the workspace with one click.
+- If all apps in the workspace are already running, the Start button is disabled (shows "All running ✓").
 
 ### Logs Drawer
 Opens when you click the ⎇ Log button on an app card:

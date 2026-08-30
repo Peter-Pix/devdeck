@@ -432,3 +432,99 @@ h1 {
 .lang-toggle {
   flex: none; padding: 0.4rem 0.7rem; font-size: 1rem; line-height: 1;
 }
+
+/* ===== Workspace manager (Fáze 3 ROADMAP) ===== */
+.workspaces-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+.workspaces-header .workspaces-title { margin-bottom: 0; }
+.workspace-card .workspace-name {
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.workspace-badge {
+  font-size: 0.65rem; padding: 0.1rem 0.4rem; border-radius: 999px;
+  background: var(--surface-2); color: var(--text-dim);
+  border: 1px solid var(--border); font-weight: 500;
+}
+.workspace-buttons { display: flex; gap: 0.4rem; margin-top: auto; }
+.workspace-buttons .btn.primary { flex: 1; }
+.workspace-buttons .btn.danger { flex: 0 0 auto; padding: 0.6rem 0.9rem; }
+
+.btn.ghost {
+  background: transparent; border-color: var(--border);
+  flex: 0 0 auto; padding: 0.5rem 0.8rem;
+}
+.btn.ghost:hover { background: var(--surface-2); }
+.btn.small { padding: 0.35rem 0.6rem; font-size: 0.78rem; }
+
+/* Workspace manager modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.modal {
+  width: min(640px, 92vw); max-height: 88vh; overflow: auto;
+  background: rgba(20, 20, 28, 0.97); border: 1px solid var(--border);
+  border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+}
+.modal-title { font-size: 1.05rem; font-weight: 700; }
+.modal-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
+
+/* Seznam uložených prostorů */
+.ws-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.ws-list-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 0.75rem 1rem;
+}
+.ws-list-info { flex: 1; min-width: 0; }
+.ws-list-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.2rem; }
+.ws-list-desc { font-size: 0.78rem; color: var(--text-dim); margin-bottom: 0.35rem; }
+.ws-list-dirs { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ws-list-dir {
+  font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 999px;
+  background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border);
+  font-family: ui-monospace, monospace;
+}
+.ws-list-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
+
+/* Formulář pro create/edit */
+.ws-form {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;
+}
+.ws-form-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem; }
+.ws-label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.78rem; color: var(--text-dim); font-weight: 600; }
+.input {
+  width: 100%; padding: 0.55rem 0.75rem;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text); font-size: 0.85rem;
+  font-family: inherit; outline: none; transition: border-color 0.15s ease;
+}
+.input:focus { border-color: rgba(255,255,255,0.25); }
+.ws-pick {
+  display: flex; flex-direction: column; gap: 0.3rem;
+  max-height: 200px; overflow-y: auto;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 0.5rem;
+}
+.ws-pick-item {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.5rem; border-radius: 8px; cursor: pointer;
+  font-size: 0.82rem;
+}
+.ws-pick-item:hover { background: var(--surface); }
+.ws-pick-item span:first-of-type { font-weight: 600; }
+.ws-pick-dir {
+  font-family: ui-monospace, monospace; font-size: 0.7rem;
+  color: var(--text-dim); margin-left: auto;
+}
+.ws-form-actions { display: flex; gap: 0.5rem; margin-top: 0.25rem; }

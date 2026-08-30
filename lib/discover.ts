@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import { execSync } from 'child_process';
 import { getPortPid, isPidAlive, pidCwdMatches } from '@/lib/process';
+import { loadWorkspaces } from '@/lib/workspaces';
 
 export interface AppInfo {
   id: string;
@@ -151,6 +152,14 @@ export function discoverApps(root: string): AppInfo[] {
     // Git metadata (last commit + created at) — jedno volání na projekt
     const { lastCommit, createdAt } = getGitTimestamps(full);
 
+    // Serverem uložené pracovní prostory — sloučíme s těmi z package.json.
+    // Server-side wins pro stejný název (uživatel může přidat app do workspace
+    // bez úpravy package.json daného projektu).
+    const serverWorkspaces = loadWorkspaces();
+    const mergedWorkspaces = Array.from(
+      new Set([...workspaces, ...serverWorkspaces.workspaces.filter((w) => w.dirs.includes(dir)).map((w) => w.name)])
+    );
+
     apps.push({
       id: dir,
       name: pkg.name || dir,
@@ -166,7 +175,7 @@ export function discoverApps(root: string): AppInfo[] {
       portConflict,
       icon,
       tags,
-      workspaces,
+      workspaces: mergedWorkspaces,
       healthPath,
       healthExpected,
       lastCommit,

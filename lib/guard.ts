@@ -4,7 +4,17 @@ function isLocalAddress(host: string | null, remoteAddr: string | null): boolean
   // Trust loopback only
   const safeHosts = ['localhost', '127.0.0.1', '[::1]', '::1'];
   if (host) {
-    const h = host.split(':')[0].toLowerCase();
+    let h = host;
+    if (h.startsWith('[')) {
+      // IPv6 v závorkách: [::1]:3005 → [::1]. indexOf(']') je nejdelší —
+      // uvnitř závorek je víc dvojteček, takže split(':')[0] by vrátil '['.
+      const bracketEnd = h.indexOf(']');
+      if (bracketEnd !== -1) h = h.slice(0, bracketEnd + 1);
+    } else {
+      // Host bez závorek: localhost:3005 → localhost
+      h = h.split(':')[0];
+    }
+    h = h.toLowerCase();
     if (safeHosts.includes(h)) return true;
   }
   if (remoteAddr) {

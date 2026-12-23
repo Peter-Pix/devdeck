@@ -34,7 +34,7 @@ npx @peterpix/devdeck -p 4000      # different port
 npx @peterpix/devdeck --root ~/code
 ```
 
-The first run builds the app once (~30–60 s), after that it starts instantly.
+The published package ships a prebuilt app, so `npx` starts in a few seconds — there is no build step on first run. Building only happens when you run it from a source clone.
 
 **From source**
 

@@ -6,7 +6,9 @@
  *   npx @peterpix/devdeck -p 4000    # vlastní port
  *   npx @peterpix/devdeck --root ~/code --no-open
  *
- * Při prvním spuštění se buildí (jednorázově, ~30–60 s), pak už jen start.
+ * Balíček z npm veze hotový build, takže start je okamžitý. Buildit se smí jen
+ * z klonu (mimo node_modules) — Next neumí zkompilovat vlastní zdroje uvnitř
+ * node_modules (Turbopack panic i webpack SWC fail).
  */
 import { createRequire } from 'node:module';
 import { spawn, spawnSync } from 'node:child_process';

@@ -70,7 +70,7 @@ npm run dev
 
 ## Požadavky
 
-- Node **20.9+**
+- Node **20.9+** na běh; **22.18+** pokud chceš spouštět testy (importují `lib/*.ts` přímo a spoléhají na nativní stripování typů).
 - **macOS nebo Linux** — Devdeck používá `ps` a `lsof`, Windows zatím nepodporuje.
 - Složka s JS/TS projekty, které mají `package.json`.
 
@@ -102,7 +102,7 @@ npm test        # node --test, bez frameworku
 npm run build
 ```
 
-41 testů nad discovery, správou procesů, localhost guardem a workspace storem. Dokumentace v [`docs/cs/`](docs/cs/) a [`docs/en/`](docs/en/).
+41 testů nad discovery, správou procesů, localhost guardem a workspace storem. Dokumentace v [`docs/cs/`](docs/cs/) a [`docs/en/`](docs/en/). CI běží typecheck, testy a build na Node 22 a 24.
 
 ## Roadmapa
 

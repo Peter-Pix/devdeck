@@ -13,7 +13,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22, 24]
+        # Node 20 runs Devdeck fine (it only ever executes the prebuilt .next),
+        # but the tests import lib/*.ts directly and Node 20 has no native
+        # TypeScript stripping. 22.18+ is the floor for the test runner.
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
 

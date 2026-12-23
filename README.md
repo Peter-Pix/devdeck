@@ -69,7 +69,7 @@ No external database, no background daemon, no telemetry. One Node process.
 
 ## Requirements
 
-- Node **20.9+**
+- Node **20.9+** to run it; **22.18+** if you want to run the tests (they import `lib/*.ts` directly and rely on native TypeScript stripping).
 - **macOS or Linux** — Devdeck uses `ps` and `lsof` for discovery and port checks, so Windows isn't supported yet.
 - A folder of JS/TS projects with `package.json` files.
 
@@ -101,7 +101,7 @@ npm test        # node --test, no framework
 npm run build
 ```
 
-41 tests across discovery, process control, the localhost guard, and the workspace store. Docs live in [`docs/en/`](docs/en/) and [`docs/cs/`](docs/cs/).
+41 tests across discovery, process control, the localhost guard, and the workspace store. Docs live in [`docs/en/`](docs/en/) and [`docs/cs/`](docs/cs/). CI runs typecheck, tests and build on Node 22 and 24.
 
 ## Roadmap
 

@@ -2,7 +2,7 @@
 
 ## High-Level Design
 
-Launchpad is a hybrid web application that combines a Next.js frontend with a Node.js backend API to provide a desktop-like experience for managing local development applications.
+Devdeck is a hybrid web application that combines a Next.js frontend with a Node.js backend API to provide a desktop-like experience for managing local development applications.
 
 ```
 ┌─────────────────┐    HTTP/API    ┌─────────────────────┐
@@ -60,7 +60,7 @@ Launchpad is a hybrid web application that combines a Next.js frontend with a No
 - **Workspace Support**: Groups applications for collective start/stop (`POST`/`DELETE /api/apps/workspace` accepts either `dirs` or a saved `name`; saving/editing goes through the CRUD manage route)
 
 ### 3. Workspace Storage (`lib/workspaces.ts`, `app/api/apps/workspace/manage/`)
-- **Persistent storage**: Saved workspaces live in `.launchpad-workspaces.json` (path overridable via `LAUNCHPAD_WORKSPACES_FILE`, default `<cwd>/.launchpad-workspaces.json`)
+- **Persistent storage**: Saved workspaces live in `.devdeck-workspaces.json` (path overridable via `DEVDECK_WORKSPACES_FILE`, default `<cwd>/.devdeck-workspaces.json`)
 - **Atomic writes**: Saved through a temp file + `rename()` to avoid corruption under concurrent access
 - **Graceful fault tolerance**: Missing or corrupt JSON loads as an empty store (and gets overwritten on next save); loaded records are sanitized (non-valid entries filtered out)
 - **Data model**: `Workspace` interface — `name` (unique, case-sensitive), `dirs` (relative app paths), optional `description`, `createdAt`/`updatedAt` (ISO 8601)
@@ -87,7 +87,7 @@ Launchpad is a hybrid web application that combines a Next.js frontend with a No
 ### 5. Settings & Persistence (`lib/root.ts`, `app/api/settings/*`)
 - **Path Resolution**: Priority: query param → localStorage → env var → default
 - **Validation**: Checks path exists and is directory
-- **Storage**: `localStorage.launchpad.root` and `launchpad.lang`
+- **Storage**: `localStorage.devdeck.root` and `devdeck.lang`
 - **Fallback Chain**: Provides graceful degradation
 
 ### 6. Internationalization (`lib/i18n.ts`)
@@ -140,7 +140,7 @@ Launchpad is a hybrid web application that combines a Next.js frontend with a No
 1. User enters path in settings modal and clicks Save
 2. UI POSTs to `/api/settings` with `{ value }`
 3. API validates path with `fs.stat()` and `fs.access()`
-4. On success: saves to `localStorage.launchpad.root`
+4. On success: saves to `localStorage.devdeck.root`
 5. UI resets and triggers new app discovery with updated path
 
 ## Security Considerations
@@ -153,7 +153,7 @@ All file system operations validate that paths:
 - Prevent directory traversal via `path.resolve()` checks
 
 ### Process Security
-- Child processes run with same privileges as Launchpad process
+- Child processes run with same privileges as Devdeck process
 - No elevated privileges or sandbox escaping
 - stdio is restricted: stdin ignored, stdout/stderr piped to logs
 - Process groups are used for clean termination
@@ -218,7 +218,7 @@ Extend Tailwind configuration in `tailwind.config.js`:
 
 ## Deployment Notes
 
-Although designed for local use, Launchpad can be deployed:
+Although designed for local use, Devdeck can be deployed:
 - **Docker**: Containerize with Node.js base image
 - **Vercel/Netlify**: As a static site with serverless functions (API routes)
 - **Traditional Server**: Node.js server with PM2 or systemd

@@ -10,8 +10,8 @@
 ### Instalace
 ```bash
 # Forkněte a naklonujte repozitář
-git clone https://github.com/vaše-jměn/launchpad.git
-cd launchpad
+git clone https://github.com/vaše-jměn/devdeck.git
+cd devdeck
 
 # Nainstalujte závislosti
 npm install
@@ -30,7 +30,7 @@ Aplikace bude dostupná na [http://localhost:3005](http://localhost:3005).
 ## Struktura projektu
 
 ```
-launchpad/
+devdeck/
 ├── app/                 # Next.js app router (React 19, TypeScript)
 │   ├── api/             # API route handlers (Node.js backend)
 │   │   ├── apps/        # Správa aplikací endpoints
@@ -235,7 +235,7 @@ Poté otestujte na [http://localhost:3005](http://localhost:3005) aby se ujistil
 4. Používejte `as` asercí střídmě a pouze když si jistíte
 
 ### Hot Reload nefunguje
-1. Ujistěte se, že upravujete soubory v adresáři `launchpad/`
+1. Ujistěte se, že upravujete soubory v adresáři `devdeck/`
 2. Zkontrolujte syntaktické chyby, které zabraňují načtení modulu
 3. Zkuste restartovat vývojový server: `Ctrl+C` následně `npm run dev`
 4. Zkontrolujte místo na disku a oprávnění k souborům

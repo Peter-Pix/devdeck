@@ -14,7 +14,7 @@ const mod = await import('../lib/process.ts?v=' + Date.now()).catch(() =>
 const { isPortBusy, killAppProcesses, validateAppDir } = mod;
 
 // Dočasný adresář pro testy — nikdy nesahá na reálné projekty.
-const tmp = mkdtempSync(join(tmpdir(), 'launchpad-proc-'));
+const tmp = mkdtempSync(join(tmpdir(), 'devdeck-proc-'));
 const appDir = join(tmp, 'sample-app');
 
 before(() => {

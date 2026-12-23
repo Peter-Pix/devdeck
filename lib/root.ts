@@ -3,10 +3,10 @@ import { existsSync, statSync } from 'fs';
 
 /**
  * Výchozí kořen projektů.
- * Priorita: env LAUNCHPAD_ROOT → ~/projects
+ * Priorita: env DEVDECK_ROOT → ~/projects
  */
 export const DEFAULT_ROOT =
-  process.env.LAUNCHPAD_ROOT || join(process.env.HOME || '', 'projects');
+  process.env.DEVDECK_ROOT || join(process.env.HOME || '', 'projects');
 
 /**
  * Rozliší kořen projektů pro daný request.

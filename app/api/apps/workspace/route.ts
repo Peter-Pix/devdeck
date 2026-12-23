@@ -81,7 +81,7 @@ export async function POST(req: Request) {
     }
 
     try {
-      const logPath = join(appPath, '.launchpad.log');
+      const logPath = join(appPath, '.devdeck.log');
       const logFd = openSync(logPath, 'a');
       const child = spawn('npm', ['run', 'dev'], {
         cwd: appPath,

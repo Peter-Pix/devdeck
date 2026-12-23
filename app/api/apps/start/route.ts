@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, alreadyRunning: true, url: app.url });
   }
 
-  const logPath = join(appPath, '.launchpad.log');
+  const logPath = join(appPath, '.devdeck.log');
   const { child, error } = await startDevProcess(appPath, logPath);
 
   if (error) {

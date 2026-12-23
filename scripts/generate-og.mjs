@@ -1,6 +1,6 @@
 /**
  * generate-og.mjs — Vytvoří public/og-image.png (1200×630, dark + gold accent)
- * Launchpad název + tagline. Používá sharp (SVG → PNG).
+ * Devdeck název + tagline. Používá sharp (SVG → PNG).
  *
  * Spuštění:  node scripts/generate-og.mjs
  */
@@ -23,7 +23,7 @@ const C = {
   line:   '#2d333b',
 };
 
-const TAGLINE = 'Centrální rozcestník pro lokální dev aplikace';
+const TAGLINE = 'Your local dev apps on one deck';
 
 // Raketa jako vektor (žádné emoji — bezpečné napříč renderery)
 const ROCKET = `
@@ -72,7 +72,7 @@ const svg = `
   ${ROCKET}
 
   <!-- Název -->
-  <text x="600" y="300" text-anchor="middle" font-family="Avenir, Helvetica, Arial, sans-serif" font-size="96" font-weight="800" fill="${C.white}" letter-spacing="2">Launch<tspan fill="url(#gold)">pad</tspan></text>
+  <text x="600" y="300" text-anchor="middle" font-family="Avenir, Helvetica, Arial, sans-serif" font-size="96" font-weight="800" fill="${C.white}" letter-spacing="2">Dev<tspan fill="url(#gold)">deck</tspan></text>
 
   <!-- gold podtržení -->
   <rect x="468" y="330" width="264" height="5" rx="2.5" fill="url(#gold)"/>

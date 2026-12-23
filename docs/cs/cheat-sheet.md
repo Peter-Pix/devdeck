@@ -1,4 +1,4 @@
-# Launchpad Cheat Sheet
+# Devdeck Cheat Sheet
 
 ## Klávesové zkratky
 - `Ctrl+K` — Zaostřit vyhledávání (omnibar)
@@ -47,12 +47,12 @@ data: {"timestamp":1724659200,"level":"info","line":"ready - started server on h
 ```
 
 ## Proměnné prostředí
-- `LAUNCHPAD_ROOT` — Přepiš výchozí složku projektů (`~/projects`)
-- `PORT` — Změň port Launchpadu (výchozí 3005)
+- `DEVDECK_ROOT` — Přepiš výchozí složku projektů (`~/projects`)
+- `PORT` — Změň port Devdecku (výchozí 3005)
 
 ## Místní úložiště
-- `launchpad.root` — Vlastní cesta k projektům
-- `launchpad.lang` — Jazyk UI (`en` nebo `cs`)
+- `devdeck.root` — Vlastní cesta k projektům
+- `devdeck.lang` — Jazyk UI (`en` nebo `cs`)
 
 ## Struktura souborů zvýrazněná
 - `app/page.tsx` — Hlavní UI
@@ -88,7 +88,7 @@ curl -X POST http://localhost:3005/api/apps/start -H "Content-Type: application/
 
 ### Konflikty portů
 - Změňte port aplikace nebo zastavte konfliktní proces
-- Launchpad zobrazuje upozornění ⚠️ na postižených kartách
+- Devdeck zobrazuje upozornění ⚠️ na postižených kartách
 
 ### Logy se neaktualizují
 - Zkontrolujte, zda není pozastaveno (tlačítko ⏸ v zásuvce s logy)
@@ -101,7 +101,7 @@ curl -X POST http://localhost:3005/api/apps/start -H "Content-Type: application/
 - Zkuste vymazat data webu a znovu načíst
 
 ## Detekce frameworku
-Launchpad automaticky detekuje framework ze závislostí:
+Devdeck automaticky detekuje framework ze závislostí:
 - `next` → Next.js
 - `vite` → Vite
 - `node` → Node.js (bez konkrétního frameworku)
@@ -116,11 +116,11 @@ Launchpad automaticky detekuje framework ze závislostí:
 ## Metadat zobrazená na kartách aplikací
 - **Název**: Z `package.json` nebo názvu adresáře
 - **Framework**: Automaticky detekovaný odznak
-- **Štítky**: Z `package.launchpad.tags` nebo `keywords`
+- **Štítky**: Z `package.devdeck.tags` nebo `keywords`
 - **Stav**: ● běží zdravě, ● nezdravá, ○ zastaveno
 - **Poslední commit**: Relativní čas (pokud je git repozitář)
 - **Vytvořeno**: Relativní čas (systémový čas vytvoření souboru)
-- **URL**: Detekována nebo z `package.launchpad.url`
+- **URL**: Detekována nebo z `package.devdeck.url`
 - **Port**: Detekovaný poslouchávaný port
 - **Konflikt**: ⚠️ pokud je port obsazený
 

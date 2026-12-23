@@ -1,14 +1,14 @@
 # Contributor Guide
 
-Thank you for considering contributing to Launchpad! This document outlines the process and standards for contributing to the project.
+Thank you for considering contributing to Devdeck! This document outlines the process and standards for contributing to the project.
 
 ## How to Contribute
 
 1. **Fork the repository** on GitHub
 2. **Clone your fork** locally:
    ```bash
-   git clone https://github.com/your-username/launchpad.git
-   cd launchpad
+   git clone https://github.com/your-username/devdeck.git
+   cd devdeck
    ```
 3. **Create a branch** for your feature or fix:
    ```bash
@@ -34,8 +34,8 @@ Thank you for considering contributing to Launchpad! This document outlines the 
 ### Installation
 ```bash
 # Clone and install dependencies
-git clone https://github.com/your-username/launchpad.git
-cd launchpad
+git clone https://github.com/your-username/devdeck.git
+cd devdeck
 npm install
 
 # Start development server
@@ -61,7 +61,7 @@ The application will be available at [http://localhost:3005](http://localhost:30
 
 ### File Organization
 ```
-launchpad/
+devdeck/
 ├── app/                 # Next.js app router
 │   ├── api/             # API route handlers
 │   ├── layout.tsx       # Root layout
@@ -165,7 +165,7 @@ When reporting bugs, please include:
 - **Expected behavior**
 - **Actual behavior**
 - **Screenshots** (if applicable)
-- **Launchpad version** (from footer or `package.json`)
+- **Devdeck version** (from footer or `package.json`)
 - **Environment** (OS, Node.js version, browser)
 
 ## Getting Help
@@ -176,4 +176,4 @@ If you're stuck or have questions:
 3. Ask in the GitHub Discussions tab
 4. As a last resort, tag a maintainer in an issue
 
-Thank you for contributing to Launchpad!
+Thank you for contributing to Devdeck!

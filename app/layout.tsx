@@ -2,32 +2,32 @@ import type { Metadata } from 'next';
 import './globals.css';
 import LangSetter from './components/LangSetter';
 
-const SITE_URL = 'https://github.com/Peter-Pix/launchpad';
+const SITE_URL = 'https://github.com/Peter-Pix/devdeck';
 
 export const metadata: Metadata = {
   icons: {
     icon: '/icon.png',
   },
-  title: 'Launchpad — app launcher',
+  title: 'Devdeck — app launcher',
   description: 'Central launcher for all your local apps. Auto-discovery, status, one-click start.',
   openGraph: {
-    title: 'Launchpad',
+    title: 'Devdeck',
     description: 'Central launcher for all your local apps. Auto-discovery, status, one-click start.',
     url: SITE_URL,
-    siteName: 'Launchpad',
+    siteName: 'Devdeck',
     images: [
       {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Launchpad — app launcher',
+        alt: 'Devdeck — app launcher',
       },
     ],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Launchpad',
+    title: 'Devdeck',
     description: 'Central launcher for all your local apps. Auto-discovery, status, one-click start.',
     images: ['/og-image.png'],
   },
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   // lang="en" is the static server fallback. The client-side <LangSetter/>
   // syncs document.documentElement.lang to the stored i18n language (en/cs)
-  // from lib/i18n.ts (localStorage `launchpad.lang`).
+  // from lib/i18n.ts (localStorage `devdeck.lang`).
   return (
     <html lang="en">
       <body>

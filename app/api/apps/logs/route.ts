@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   if (!dir) return NextResponse.json({ error: 'Chybí dir' }, { status: 400 });
 
   const root = resolveRoot(req);
-  const logPath = join(root, dir, '.launchpad.log');
+  const logPath = join(root, dir, '.devdeck.log');
   if (!existsSync(logPath)) {
     return NextResponse.json({ error: 'Žádný log' }, { status: 404 });
   }

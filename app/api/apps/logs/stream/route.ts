@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   if (!dir) return new Response('Chybí dir\n', { status: 400 });
 
   const root = resolveRoot(req);
-  const logPath = join(root, dir, '.launchpad.log');
+  const logPath = join(root, dir, '.devdeck.log');
   if (!existsSync(logPath)) {
     return new Response('Log neexistuje\n', { status: 404 });
   }

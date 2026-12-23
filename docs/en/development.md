@@ -10,8 +10,8 @@
 ### Installation
 ```bash
 # Fork and clone the repository
-git clone https://github.com/your-username/launchpad.git
-cd launchpad
+git clone https://github.com/your-username/devdeck.git
+cd devdeck
 
 # Install dependencies
 npm install
@@ -30,7 +30,7 @@ The application will be available at [http://localhost:3005](http://localhost:30
 ## Project Structure
 
 ```
-launchpad/
+devdeck/
 ├── app/                 # Next.js app router (React 19, TypeScript)
 │   ├── api/             # API route handlers (Node.js backend)
 │   │   ├── apps/        # Application management endpoints
@@ -235,7 +235,7 @@ Then test at [http://localhost:3005](http://localhost:3005) to ensure:
 4. Use `as` assertions sparingly and only when certain
 
 ### Hot Reload Not Working
-1. Ensure you're editing files in the `launchpad/` directory
+1. Ensure you're editing files in the `devdeck/` directory
 2. Check for syntax errors that prevent module loading
 3. Try restarting the dev server: `Ctrl+C` then `npm run dev`
 4. Check disk space and file permissions

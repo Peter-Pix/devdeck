@@ -1,35 +1,35 @@
-# Uživatelská příručka Launchpadu
+# Uživatelská příručka Devdecku
 
 ## Přehled
 
-Launchpad je centrální rozcestník pro všechny vaše lokální vývojové aplikace. Automaticky detekuje projekty s `package.json` dev scriptem, zobrazuje jejich stav, umožňuje spouštění/zastavení jedním klikem, streamuje živé logy a spouští pracovní prostory — vše bez manuální konfigurace.
+Devdeck je centrální rozcestník pro všechny vaše lokální vývojové aplikace. Automaticky detekuje projekty s `package.json` dev scriptem, zobrazuje jejich stav, umožňuje spouštění/zastavení jedním klikem, streamuje živé logy a spouští pracovní prostory — vše bez manuální konfigurace.
 
 ## Instalace
 
 ```bash
-git clone https://github.com/Peter-Pix/launchpad.git
-cd launchpad
+git clone https://github.com/Peter-Pix/devdeck.git
+cd devdeck
 npm install
 ```
 
 ## První spuštění
 
-Ve výchozím nastavení Launchpad prohledává vaši `~/projects` složku po aplikacích. Pro použití jiné složky:
+Ve výchozím nastavení Devdeck prohledává vaši `~/projects` složku po aplikacích. Pro použití jiné složky:
 
 1. Klikněte na ikonu ⚙️ ozubeného kolečka v pravém horním rohu
 2. Zadejte cestu ke složce s projekty (např. `/Users/ja/code`)
 3. Klikněte na "Uložit"
-4. Launchpad automaticky znovu prohledá složku
+4. Devdeck automaticky znovu prohledá složku
 
-Můžete také nastavit proměnnou prostředí `LAUNCHPAD_ROOT` před spuštěním:
+Můžete také nastavit proměnnou prostředí `DEVDECK_ROOT` před spuštěním:
 ```bash
-LAUNCHPAD_ROOT=/mnt/vyvoj npm run dev
+DEVDECK_ROOT=/mnt/vyvoj npm run dev
 ```
 
 ## Přehled rozhraní
 
 ### Hlavní panel
-- **🚀 Launchpad** — název aplikace
+- **🚀 Devdeck** — název aplikace
 - **Statistické pillsky** — celkem aplikací, běžících aplikací, konfliktů portů
 - **Přepínač auto-otevřít** — automaticky otevřít aplikaci v prohlížeči po spuštění
 - **Přepínač jazyka** — 🇬🇧/🇨🇿 (angličtina/čeština)
@@ -66,8 +66,8 @@ Stiskněte **Enter** pro spuštění vybrané aplikace.
 Definované skupiny aplikací, které lze spustit/zastavit společně.
 
 **Dva způsoby definice pracovního prostoru:**
-- **V `package.json` aplikace** — přidejte `"launchpad": { "workspaces": ["muj-prostor"] }` (společný název vytvoří prostor napříč aplikacemi).
-- **V Launchpadu (uložené prostory)** — klikněte na **� Spravovat pracovní prostory** v hlavičce. Uložené prostory jsou uloženy v `.launchpad-workspaces.json` v kořenu Launchpadu a fungují bez úprav `package.json`.
+- **V `package.json` aplikace** — přidejte `"devdeck": { "workspaces": ["muj-prostor"] }` (společný název vytvoří prostor napříč aplikacemi).
+- **V Devdecku (uložené prostory)** — klikněte na **� Spravovat pracovní prostory** v hlavičce. Uložené prostory jsou uloženy v `.devdeck-workspaces.json` v kořenu Devdecku a fungují bez úprav `package.json`.
 
 **Spuštění a zastavení:**
 - ▶ Spustit (N) — spustí všechny členské aplikace jedním klikem.
@@ -90,13 +90,13 @@ Otevře se po kliknutí na tlačítko ⎇ Log na kartě aplikace:
 Přístupné přes ikonu ozubeného kolečka v hlavním panelu:
 
 ### Cesta k projektům
-- Složka, kde Launchpad hledá aplikace
+- Složka, kde Devdeck hledá aplikace
 - Musí být platný, čitelný adresář
-- Uloženo do `localStorage` jako `launchpad.root`
+- Uloženo do `localStorage` jako `devdeck.root`
 - Obnovení na výchozí hodnotu tlačítkem "↺ Výchozí"
 
 ### Auto-otevřít
-Když je zapnuté, Launchpad automaticky otevře URL aplikace v nové kartě prohlížeče po jejím spuštění.
+Když je zapnuté, Devdeck automaticky otevře URL aplikace v nové kartě prohlížeče po jejím spuštění.
 
 ### Jazyk
 Přepíná mezi angličtinou (🇬🇧) a češtinou (🇨🇿) pro celé UI. Výběr se pamatuje v `localStorage`.
@@ -109,7 +109,7 @@ Přepíná mezi angličtinou (🇬🇧) a češtinou (🇨🇿) pro celé UI. V�
 ## Jak to funguje
 
 ### Objevování aplikací
-Launchpad rekurzivně prohledává nakonfigurovanou složku projektů po:
+Devdeck rekurzivně prohledává nakonfigurovanou složku projektů po:
 - Adresářích obsahujících soubor `package.json`
 - Který má v objektu `scripts` definovaný skript `dev`
 
@@ -118,17 +118,17 @@ Každá objevená aplikace je uložena do mezipaměti s metadaty:
 - Framework (detekován ze závislostí: next, vite, node, nebo jiné)
 - Git informace (čas posledního commitu, pokud je to git repozitář)
 - Čas vytvoření (systémový čas vytvoření souboru)
-- Tagy (z `package.launchpad.tags` pole nebo `package.json.keywords`)
+- Tagy (z `package.devdeck.tags` pole nebo `package.json.keywords`)
 
 ### Správa procesů
 Když kliknete na "Spustit":
-1. Launchpad vytvoří dětský proces spouštějící `npm run dev` v adresáři aplikace
+1. Devdeck vytvoří dětský proces spouštějící `npm run dev` v adresáři aplikace
 2. Zachytává stdout/stderr procesu pro živé logy
 3. Dotazuje se na health endpoint aplikace (pokud je dostupný) nebo používá naslouchání na portu jako heuristiku
 4. Proces je sledován podle svého PID a přidruženého portu
 
 Když kliknete na "Zastavit":
-1. Launchpad pošle SIGTERM do skupiny procesů
+1. Devdeck pošle SIGTERM do skupiny procesů
 2. Vyčká na graceful shutdown (po časovém limitu přejde na SIGKILL)
 3. Vyčistí sledování procesu
 
@@ -142,13 +142,13 @@ Logy jsou streamovány pomocí Server-Sent Events (SSE) z koncového bodu `/api/
 ## Konfigurace
 
 ### Proměnné prostředí
-- `LAUNCHPAD_ROOT` — Přepíše výchozí složku projektů (`~/projects`)
-- `PORT` — Změní vlastní port Launchpadu (výchozí 3005)
+- `DEVDECK_ROOT` — Přepíše výchozí složku projektů (`~/projects`)
+- `PORT` — Změní vlastní port Devdecku (výchozí 3005)
 
 ### Trvale uložená nastavení
 Uloženo v `browser.localStorage`:
-- `launchpad.root` — Vlastní cesta k projektům
-- `launchpad.lang` — Jazyk UI (`en` nebo `cs`)
+- `devdeck.root` — Vlastní cesta k projektům
+- `devdeck.lang` — Jazyk UI (`en` nebo `cs`)
 
 ## Řešení problémů
 
@@ -159,13 +159,13 @@ Uloženo v `browser.localStorage`:
 4. Zkuste kliknout na tlačítko obnovení (↻)
 
 ### Konflikty portů
-- Launchpad detekuje, když je nakonfigurovaný port aplikace již obsazený
+- Devdeck detekuje, když je nakonfigurovaný port aplikace již obsazený
 - Karta aplikace ukazuje upozornění ⚠️ a nedovolí spuštění
 - Buď zastavte konfliktní proces, nebo změňte port aplikace
 
 ### Aplikace se nezobrazují jako běžící
 - Některé frameworky neposkytují spolehlivý health endpoint
-- Launchpad se uchyluje k detekci "naslouchá na portu"
+- Devdeck se uchyluje k detekci "naslouchá na portu"
 - Zkontrolujte živé logy, abyste potvrdili, že aplikace skutečně běžela
 - Manuální ověření: otevřete URL aplikace v prohlížeči
 

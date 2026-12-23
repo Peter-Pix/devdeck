@@ -7,8 +7,8 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 
 // Nastavit dočasnou cestu pro úložiště před importem modulu.
-const tmp = mkdtempSync(join(tmpdir(), 'launchpad-ws-'));
-process.env.LAUNCHPAD_WORKSPACES_FILE = join(tmp, 'workspaces.json');
+const tmp = mkdtempSync(join(tmpdir(), 'devdeck-ws-'));
+process.env.DEVDECK_WORKSPACES_FILE = join(tmp, 'workspaces.json');
 
 const mod = await import('../lib/workspaces.ts?v=' + Date.now()).catch(async () => {
   // ts-node fallback — pokud .ts nejde naimportovat, použijeme node:test s nativní TS podporou (Node 22+)
@@ -137,7 +137,7 @@ test('loadWorkspaces: přečte uložená data z disku', () => {
 
 test('loadWorkspaces: soubor existuje a obsahuje validní JSON', () => {
   createWorkspace('final', ['app-z']);
-  const file = process.env.LAUNCHPAD_WORKSPACES_FILE;
+  const file = process.env.DEVDECK_WORKSPACES_FILE;
   assert.ok(existsSync(file));
   const raw = readFileSync(file, 'utf-8');
   const parsed = JSON.parse(raw);
@@ -147,7 +147,7 @@ test('loadWorkspaces: soubor existuje a obsahuje validní JSON', () => {
 });
 
 test('poškozený JSON soubor nezpůsobí pád — vrátí prázdné úložiště', () => {
-  const file = process.env.LAUNCHPAD_WORKSPACES_FILE;
+  const file = process.env.DEVDECK_WORKSPACES_FILE;
   writeFileSync(file, '{not valid json');
   const data = loadWorkspaces();
   assert.deepEqual(data.workspaces, []);

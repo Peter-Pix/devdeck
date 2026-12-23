@@ -1,14 +1,14 @@
 # Průvodce přispěvatele
 
-Děkujeme, že uvažujete o přispění do Launchpadu! Tento dokument popisuje proces a standardy pro přispívání do projektu.
+Děkujeme, že uvažujete o přispění do Devdecku! Tento dokument popisuje proces a standardy pro přispívání do projektu.
 
 ## Jak přispět
 
 1. **Forkněte repozitář** na GitHubu
 2. **Naklonujte svůj fork** lokálně:
    ```bash
-   git clone https://github.com/vaše-jměn/launchpad.git
-   cd launchpad
+   git clone https://github.com/vaše-jměn/devdeck.git
+   cd devdeck
    ```
 3. **Vytvořte větev** pro svou funkci nebo opravu:
    ```bash
@@ -34,8 +34,8 @@ Děkujeme, že uvažujete o přispění do Launchpadu! Tento dokument popisuje p
 ### Instalace
 ```bash
 # Naklonujte a nainstalujte závislosti
-git clone https://github.com/vaše-jměn/launchpad.git
-cd launchpad
+git clone https://github.com/vaše-jměn/devdeck.git
+cd devdeck
 npm install
 
 # Spusťte vývojový server
@@ -61,7 +61,7 @@ Aplikace bude dostupná na [http://localhost:3005](http://localhost:3005).
 
 ### Organizace souborů
 ```
-launchpad/
+devdeck/
 ├── app/                 # Next.js app router
 │   ├── api/             # obslužné rutiny API rout
 │   ├── layout.tsx       # kořenový layout
@@ -165,7 +165,7 @@ Při hlášení chyb prosím uveďte:
 - **Očekávané chování**
 - **Skutečné chování**
 - **Snímky obrazovky** (pokud jsou relevantní)
-- **Verzi Launchpadu** (z patičky nebo `package.json`)
+- **Verzi Devdecku** (z patičky nebo `package.json`)
 - **Prostředí** (OS, verze Node.js, prohlížeč)
 
 ## Jak získat pomoc
@@ -176,4 +176,4 @@ Pokud jste zaseknuti nebo máte otázky:
 3. Zeptejte se v záložce GitHub Discussions
 4. Jako poslední možnost označte správce v issue
 
-Děkujeme, že přispíváte do Launchpadu!
+Děkujeme, že přispíváte do Devdecku!

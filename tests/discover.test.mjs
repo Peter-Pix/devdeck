@@ -9,10 +9,10 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 
 // Dočasný mock adresář — nikdy nesahá na reálné ~/projects.
-const tmp = mkdtempSync(join(tmpdir(), 'launchpad-disc-'));
+const tmp = mkdtempSync(join(tmpdir(), 'devdeck-disc-'));
 
 // Izolované úložiště workspace, ať se test neplete do reálného souboru.
-process.env.LAUNCHPAD_WORKSPACES_FILE = join(tmp, 'workspaces.json');
+process.env.DEVDECK_WORKSPACES_FILE = join(tmp, 'workspaces.json');
 
 const mod = await import('../lib/discover.ts?v=' + Date.now()).catch(() =>
   import('../lib/discover.ts')

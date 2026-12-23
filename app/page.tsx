@@ -56,7 +56,7 @@ function formatDate(ts: number | null, lang: Lang): string {
 }
 
 const AUTO_OPEN_KEY = 'launch…Open';
-const ROOT_KEY = 'launchpad.root';
+const ROOT_KEY = 'devdeck.root';
 
 interface LogEntry {
   id: number;
@@ -85,6 +85,9 @@ export default function Home() {
 
   // Projects root setting (gear icon)
   const [root, setRoot] = useState<string>('');
+  // Root, se kterým server reálně startoval (env DEVDECK_ROOT / --root).
+  // Slouží jen pro zobrazení, když si uživatel cestu v UI ještě nenastavil.
+  const [serverRoot, setServerRoot] = useState<string>('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsInput, setSettingsInput] = useState('');
   const [settingsError, setSettingsError] = useState<string | null>(null);
@@ -125,6 +128,22 @@ export default function Home() {
   const withRoot = useCallback((path: string) => {
     return root ? `${path}${path.includes('?') ? '&' : '?'}root=${encodeURIComponent(root)}` : path;
   }, [root]);
+
+  const effectiveRoot = root || serverRoot;
+
+  // Zjisti efektivní root serveru (env / --root), ať UI neukazuje zavádějící ~/projects.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/settings')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.root) setServerRoot(data.root);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -227,7 +246,7 @@ export default function Home() {
   };
 
   const openSettings = () => {
-    setSettingsInput(root || '');
+    setSettingsInput(effectiveRoot || '');
     setSettingsError(null);
     setSettingsOpen(true);
   };
@@ -551,7 +570,7 @@ export default function Home() {
     <div className="container">
       <header>
         <div>
-          <h1>🚀 Launchpad</h1>
+          <h1>🚀 Devdeck</h1>
           <div className="subtitle">{t('subtitle')}</div>
         </div>
         <div className="stats">
@@ -803,7 +822,7 @@ export default function Home() {
           <div className="empty">
             <p>{t('emptyNoApps', activeTag)}</p>
             <p style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
-              {t('emptyScan')} <code>{root || '~/projects'}</code> {t('emptyAddProject')} <code>package.json</code> {t('emptyAppears')}
+              {t('emptyScan')} <code>{effectiveRoot || '~/projects'}</code> {t('emptyAddProject')} <code>package.json</code> {t('emptyAppears')}
               {!root && <> {t('emptyChangePath')}</>}
             </p>
           </div>
@@ -885,7 +904,7 @@ export default function Home() {
 
       <div className="footer">
         <p>
-          {t('footerScan')} <code>{root || '~/projects'}</code> {t('footerAdd')}
+          {t('footerScan')} <code>{effectiveRoot || '~/projects'}</code> {t('footerAdd')}
           <br />
           <kbd>Ctrl</kbd>+<kbd>K</kbd> {t('footerShortcuts')} <code>npm run dev</code> · port 3005 {t('footerSettings')}
         </p>

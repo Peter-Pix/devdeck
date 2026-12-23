@@ -4,12 +4,12 @@ import { join, dirname } from 'path';
 /**
  * Perzistentní úložiště vlastních (uživatelsky definovaných) pracovních prostorů.
  *
- * Na rozdíl od `package.json.launchpad.workspaces`, který vyžaduje úpravu
+ * Na rozdíl od `package.json.devdeck.workspaces`, který vyžaduje úpravu
  * každého projektu, tahle tabulka umožňuje definovat sestavy aplikací
  * jednou a spouštět je jedním klikem — bez zásahu do cizích repozitářů.
  *
- * Úložiště je JSON soubor na cestě `LAUNCHPAD_WORKSPACES_FILE` nebo
- * výchozí `<cwd>/.launchpad-workspaces.json`. Atomický zápis přes
+ * Úložiště je JSON soubor na cestě `DEVDECK_WORKSPACES_FILE` nebo
+ * výchozí `<cwd>/.devdeck-workspaces.json`. Atomický zápis přes
  * dočasný soubor + rename, aby se zabránilo poškození při souběhu.
  */
 
@@ -31,10 +31,10 @@ export type WorkspacesFile = {
   workspaces: Workspace[];
 };
 
-const DEFAULT_FILE = join(process.cwd(), '.launchpad-workspaces.json');
+const DEFAULT_FILE = join(process.cwd(), '.devdeck-workspaces.json');
 
 function getFilePath(): string {
-  return process.env.LAUNCHPAD_WORKSPACES_FILE || DEFAULT_FILE;
+  return process.env.DEVDECK_WORKSPACES_FILE || DEFAULT_FILE;
 }
 
 /** Načte úložiště; vrátí prázdnou strukturu, pokud soubor neexistuje nebo je nevalidní. */

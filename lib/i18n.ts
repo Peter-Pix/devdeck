@@ -1,6 +1,6 @@
 export type Lang = 'en' | 'cs';
 
-export const LANG_KEY = 'launchpad.lang';
+export const LANG_KEY = 'devdeck.lang';
 
 const dict = {
   en: {
@@ -90,7 +90,7 @@ const dict = {
     settingsTitle: '⚙️ Settings',
     settingsPathLabel: 'Projects path',
     settingsPlaceholder: 'e.g. /Users/you/projects',
-    settingsHint: 'Launchpad scans this folder and automatically finds all apps with',
+    settingsHint: 'Devdeck scans this folder and automatically finds all apps with',
     settingsCurrent: 'Current:',
     settingsErrorEmpty: 'Enter a path to your projects folder.',
     settingsErrorSave: 'Failed to save settings',
@@ -194,7 +194,7 @@ const dict = {
     settingsTitle: '⚙️ Nastavení',
     settingsPathLabel: 'Cesta k projektům',
     settingsPlaceholder: 'např. /Users/ja/projects',
-    settingsHint: 'Launchpad skenuje tento adresář a automaticky najde všechny aplikace s',
+    settingsHint: 'Devdeck skenuje tento adresář a automaticky najde všechny aplikace s',
     settingsCurrent: 'Aktuálně:',
     settingsErrorEmpty: 'Zadej cestu k adresáři s projekty.',
     settingsErrorSave: 'Nepodařilo se uložit nastavení',

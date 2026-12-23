@@ -24,7 +24,7 @@ function makeRequest({ host, remoteAddr } = {}) {
   const headers = new Headers();
   if (host) headers.set('host', host);
 
-  const req = new Request('http://launchpad.test', { headers });
+  const req = new Request('http://devdeck.test', { headers });
   if (remoteAddr !== undefined) {
     Object.defineProperty(req, 'socket', {
       value: { remoteAddress: remoteAddr },

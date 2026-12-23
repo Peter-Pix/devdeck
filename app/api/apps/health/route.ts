@@ -37,9 +37,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Chybí platný port' }, { status: 400 });
   }
 
-  // Ochrana proti sebe-rekurzi: nehealth-checkujeme Launchpad sám na sobě
-  const launchpadPort = parseInt(process.env.LAUNCHPAD_PORT || '3005', 10);
-  if (port === launchpadPort && dir === 'launchpad') {
+  // Ochrana proti sebe-rekurzi: nehealth-checkujeme Devdeck sám na sobě
+  const devdeckPort = parseInt(process.env.DEVDECK_PORT || '3005', 10);
+  if (port === devdeckPort && dir === 'devdeck') {
     return NextResponse.json({ ok: true, dir, port, healthy: true, skipped: true, checks: [] });
   }
 

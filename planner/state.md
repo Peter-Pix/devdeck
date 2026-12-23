@@ -1,4 +1,4 @@
-# Stav projektu: Launchpad
+# Stav projektu: Devdeck
 
 > Audit: 2026-08-30 · The Archivist (Sovereign OS) · 100% faktický, z README, ROADMAP, kódu, git logu
 
@@ -21,16 +21,16 @@ Centrální rozcestník pro lokální dev aplikace. Auto-discovery projektů s `
 - Routes: `/api/apps/logs/stream`, `logs/clear`, `logs/download`.
 
 ### Workspaces (nová server-side perzistence — necommitnutá, working tree)
-- `lib/workspaces.ts` — perzistentní úložiště `.launchpad-workspaces.json` (atomický zápis temp+rename, sanitizace na load, poškozený soubor → prázdné úložiště). CRUD: create/update/delete/get/load.
+- `lib/workspaces.ts` — perzistentní úložiště `.devdeck-workspaces.json` (atomický zápis temp+rename, sanitizace na load, poškozený soubor → prázdné úložiště). CRUD: create/update/delete/get/load.
 - API: `POST /api/apps/workspace/manage` (create/update/delete), `GET /api/apps/workspace` (list), `DELETE /api/apps/workspace` (stop — killAppProcesses).
-- Podpora `{ dirs }` i `{ name }` (uložený workspace). Sloučení s `package.json.launchpad.workspaces` (server-side wins).
+- Podpora `{ dirs }` i `{ name }` (uložený workspace). Sloučení s `package.json.devdeck.workspaces` (server-side wins).
 - UI: "Spravovat pracovní prostory" modal + stop tlačítko.
 - Testy: `tests/workspaces.test.mjs` — **17/17 PASS** (`npm test` 17 pass).
 
 ### UX & filtry
 - Omnibar (Ctrl+K), filtry (framework/stav/tag/text), řazení (A-Z/last commit/created), počítadlo výsledků.
 - Relativní čas (last commit, created). Stavový filtr Běží/Offline. Live hledání.
-- Konfigurovatelná cesta k projektům (⚙️ → localStorage → query param `root`; fallback `LAUNCHPAD_ROOT` → `~/projects`).
+- Konfigurovatelná cesta k projektům (⚙️ → localStorage → query param `root`; fallback `DEVDECK_ROOT` → `~/projects`).
 - Auto-otevření po startu (localStorage toggle).
 - **Kompletní i18n EN/CS** (commit `e332448`) — přepínač jazyka v UI.
 
@@ -48,7 +48,7 @@ Centrální rozcestník pro lokální dev aplikace. Auto-discovery projektů s `
 - `app/api/apps/workspace/manage/route.ts` a `workspace/route.ts` používají `any` typy (`body: any`, `Record<string, any>`, `catch (e: any)`) — žádný sdílený types soubor.
 - Testy jen pro workspaces — chybí unit testy pro discover.ts, process.ts, guard.ts, i18n.ts.
 - README byl zastaralý vůči workspaces feature (teď vylepšen — tento audit).
-- `.launchpad-workspaces.json` je v `.gitignore` (správně — user data).
+- `.devdeck-workspaces.json` je v `.gitignore` (správně — user data).
 
 ## Pozorování / rizika 🔍
 - Workspaces CRUD API necommitnuté = riziko ztráty práce. Doporučeno co nejdřív commitnout.

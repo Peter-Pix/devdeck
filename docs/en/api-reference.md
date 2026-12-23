@@ -1,6 +1,6 @@
 # API Reference
 
-Launchpad provides a RESTful API for managing applications, logs, and settings. All endpoints are relative to the base URL and accept an optional `?root=` query parameter to override the default projects path.
+Devdeck provides a RESTful API for managing applications, logs, and settings. All endpoints are relative to the base URL and accept an optional `?root=` query parameter to override the default projects path.
 
 ## Base URL
 ```
@@ -24,14 +24,14 @@ Retrieve a list of all discovered applications with their metadata.
       "name": "string",         // Application name (from package.json or dirname)
       "dir": "string",          // Absolute path to application directory
       "framework": "next" | "vite" | "node" | "other", // Detected framework
-      "tags": string[],         // Tags from package.launchpad.tags or keywords
+      "tags": string[],         // Tags from package.devdeck.tags or keywords
       "running": boolean,       // Whether the process is currently running
       "healthy": boolean | null, // Health check status (null if not available)
       "port": number | null,    // Listening port (if detected)
       "portConflict": boolean,  // Whether the port is in use by another process
       "createdAt": number,      // Unix timestamp of directory creation
       "lastCommit": number | null, // Unix timestamp of last git commit (if applicable)
-      "url": string | null      // Detected URL (from package.launchpad.url or heuristics)
+      "url": string | null      // Detected URL (from package.devdeck.url or heuristics)
     }
   ],
   "count": number               // Total number of applications
@@ -142,7 +142,7 @@ Start an entire workspace (ad-hoc dirs or a saved workspace) in one click.
 {
   "ok": true,
   "results": {
-    "web/app": { "ok": true, "started": true, "log": "/abs/path/.launchpad.log", "pid": 1234 },
+    "web/app": { "ok": true, "started": true, "log": "/abs/path/.devdeck.log", "pid": 1234 },
     "api/server": { "ok": true, "alreadyRunning": true, "url": "http://localhost:3001" }
   }
 }
@@ -180,7 +180,7 @@ Stop an entire workspace — kills all running processes in it (ad-hoc dirs or a
 - `404 Not Found` — saved workspace `name` does not exist
 
 ### POST `/api/apps/workspace/manage`
-Manage saved workspaces (persistent CRUD). Writes to `.launchpad-workspaces.json`
+Manage saved workspaces (persistent CRUD). Writes to `.devdeck-workspaces.json`
 (atomic write via temp file + rename; sanitized on load; corrupt file handled gracefully).
 
 #### Request Body
@@ -396,4 +396,4 @@ No rate limiting is currently implemented as the API is designed for infrequent 
 
 ## Versioning
 
-The API version is tied to the Launchpad application version. Breaking changes will be accompanied by a major version bump.
+The API version is tied to the Devdeck application version. Breaking changes will be accompanied by a major version bump.

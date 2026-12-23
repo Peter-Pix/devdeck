@@ -1,4 +1,4 @@
-# Launchpad Cheat Sheet
+# Devdeck Cheat Sheet
 
 ## Keyboard Shortcuts
 - `Ctrl+K` — Focus search (omnibar)
@@ -47,12 +47,12 @@ data: {"timestamp":1724659200,"level":"info","line":"ready - started server on h
 ```
 
 ## Environment Variables
-- `LAUNCHPAD_ROOT` — Override default projects folder (`~/projects`)
-- `PORT` — Change Launchpad's port (default 3005)
+- `DEVDECK_ROOT` — Override default projects folder (`~/projects`)
+- `PORT` — Change Devdeck's port (default 3005)
 
 ## Local Storage Keys
-- `launchpad.root` — Custom projects path
-- `launchpad.lang` — UI language (`en` or `cs`)
+- `devdeck.root` — Custom projects path
+- `devdeck.lang` — UI language (`en` or `cs`)
 
 ## File Structure Highlights
 - `app/page.tsx` — Main UI
@@ -88,7 +88,7 @@ curl -X POST http://localhost:3005/api/apps/start -H "Content-Type: application/
 
 ### Port Conflicts
 - Change app's port or stop conflicting process
-- Launchpad shows ⚠️ warning on affected cards
+- Devdeck shows ⚠️ warning on affected cards
 
 ### Logs Not Updating
 - Check if paused (⏸ button in logs drawer)
@@ -101,7 +101,7 @@ curl -X POST http://localhost:3005/api/apps/start -H "Content-Type: application/
 - Try clearing site data and reloading
 
 ## Framework Detection
-Launchpad auto-detects framework from dependencies:
+Devdeck auto-detects framework from dependencies:
 - `next` → Next.js
 - `vite` → Vite
 - `node` → Node.js (no specific framework)
@@ -116,11 +116,11 @@ Launchpad auto-detects framework from dependencies:
 ## Metadata Shown on App Cards
 - **Name**: From `package.json` or directory name
 - **Framework**: Auto-detected badge
-- **Tags**: From `package.launchpad.tags` or `keywords`
+- **Tags**: From `package.devdeck.tags` or `keywords`
 - **Status**: ● running healthy, ● unhealthy, ○ stopped
 - **Last Commit**: Relative time (if git repo)
 - **Created**: Relative time (filesystem ctime)
-- **URL**: Detected or from `package.launchpad.url`
+- **URL**: Detected or from `package.devdeck.url`
 - **Port**: Detected listening port
 - **Conflict**: ⚠️ if port is in use
 

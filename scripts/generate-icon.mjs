@@ -1,6 +1,6 @@
 /**
  * generate-icon.mjs — Vytvoří app/icon.png (32×32 favicon, dark + gold accent)
- * Launchpad raketa. Používá sharp (SVG → PNG), stejná designová paleta jako OG.
+ * Devdeck raketa. Používá sharp (SVG → PNG), stejná designová paleta jako OG.
  *
  * Spuštění:  node scripts/generate-icon.mjs
  */

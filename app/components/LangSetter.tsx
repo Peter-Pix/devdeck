@@ -8,7 +8,7 @@ import { detectLang, LANG_KEY, type Lang } from '@/lib/i18n';
  *
  * The root layout is a Server Component, so it renders a static fallback
  * (`lang="en"`). This component runs on the client, reads the stored i18n
- * language (localStorage `launchpad.lang`) and applies it to
+ * language (localStorage `devdeck.lang`) and applies it to
  * `document.documentElement.lang` so the browser/AT read the correct
  * language for the page (en/cs).
  */

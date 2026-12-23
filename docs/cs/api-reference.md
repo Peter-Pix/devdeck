@@ -1,6 +1,6 @@
 # Referenční příručka API
 
-Launchpad poskytuje RESTful API pro správu aplikací, logů a nastavení. Všechny koncové body jsou relativní k základní URL a akceptují volitelný query parametr `?root=` pro přepsání výchozí cesty k projektům.
+Devdeck poskytuje RESTful API pro správu aplikací, logů a nastavení. Všechny koncové body jsou relativní k základní URL a akceptují volitelný query parametr `?root=` pro přepsání výchozí cesty k projektům.
 
 ## Základní URL
 ```
@@ -24,14 +24,14 @@ Získá seznam všech objevených aplikací s jejich metadaty.
       "name": "string",         // Název aplikace (z package.json nebo dirname)
       "dir": "string",          // Absolutní cesta k adresáři aplikace
       "framework": "next" | "vite" | "node" | "other", // Detekovaný framework
-      "tags": string[],         // Tagy z package.launchpad.tags nebo keywords
+      "tags": string[],         // Tagy z package.devdeck.tags nebo keywords
       "running": boolean,       // Zda je proces aktuálně spuštěný
       "healthy": boolean | null, // Stav kontroly zdravosti (null pokud není dostupný)
       "port": number | null,    // Poslouchávaný port (pokud je detekován)
       "portConflict": boolean,  // Zda je port obsazený jiným procesem
       "createdAt": number,      // Unix timestamp vytvoření adresáře
       "lastCommit": number | null, // Unix timestamp posledního commitu gitu (pokud je applicable)
-      "url": string | null      // Detekovaná URL (z package.launchpad.url nebo heuristik)
+      "url": string | null      // Detekovaná URL (z package.devdeck.url nebo heuristik)
     }
   ],
   "count": number               // Celkový počet aplikací
@@ -142,7 +142,7 @@ Spustí celý pracovní prostor jedním klikem (ad-hoc adresáře NEBO uložený
 {
   "ok": true,
   "results": {
-    "web/app": { "ok": true, "started": true, "log": "/abs/cesta/.launchpad.log", "pid": 1234 },
+    "web/app": { "ok": true, "started": true, "log": "/abs/cesta/.devdeck.log", "pid": 1234 },
     "api/server": { "ok": true, "alreadyRunning": true, "url": "http://localhost:3001" }
   }
 }
@@ -180,7 +180,7 @@ Zastaví celý pracovní prostor — ukončí všechny běžící procesy v něm
 - `404 Not Found` — uložený pracovní prostor `name` neexistuje
 
 ### POST `/api/apps/workspace/manage`
-Správa uložených pracovních prostorů (perzistentní CRUD). Zapíše do `.launchpad-workspaces.json`
+Správa uložených pracovních prostorů (perzistentní CRUD). Zapíše do `.devdeck-workspaces.json`
 (atomický zápis přes temp soubor + rename; sanitizace na načtení; poškozený soubor zpracován bez pádu).
 
 #### Tělo požadavku
@@ -396,4 +396,4 @@ Běžné HTTP status kódy:
 
 ## Verzování
 
-Verze API je svázána s verzí aplikace Launchpad. Zásadní změny budou doprovázeny zvýšením major verze.
+Verze API je svázána s verzí aplikace Devdeck. Zásadní změny budou doprovázeny zvýšením major verze.

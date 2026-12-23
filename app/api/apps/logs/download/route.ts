@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   if (!dir) return new Response('Chybí dir\n', { status: 400 });
 
   const root = resolveRoot(req);
-  const logPath = join(root, dir, '.launchpad.log');
+  const logPath = join(root, dir, '.devdeck.log');
   if (!existsSync(logPath)) {
     return new Response('Log neexistuje\n', { status: 404 });
   }
@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   return new Response(stream as any, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Content-Disposition': `attachment; filename="${dir}-launchpad.log"`,
+      'Content-Disposition': `attachment; filename="${dir}-devdeck.log"`,
     },
   });
 }

@@ -2,7 +2,7 @@
 
 ## Vysokourovňový návrh
 
-Launchpad je hybridní webová aplikace, která kombinuje Next.js frontend s Node.js backend API, aby poskytla desktopový zážitek pro správu lokálních vývojových aplikací.
+Devdeck je hybridní webová aplikace, která kombinuje Next.js frontend s Node.js backend API, aby poskytla desktopový zážitek pro správu lokálních vývojových aplikací.
 
 ```
 ┌─────────────────┐    HTTP/API    ┌─────────────────────┐
@@ -62,7 +62,7 @@ Launchpad je hybridní webová aplikace, která kombinuje Next.js frontend s Nod
 - **Podpora pracovních prostorů**: Skupiny aplikací pro kolektivní spuštění/zastavení (`POST`/`DELETE /api/apps/workspace` přijímá buď `dirs`, nebo uložený `name`; ukládání/úpravy jdou přes CRUD manage routu)
 
 ### 3. Uložiště pracovních prostorů (`lib/workspaces.ts`, `app/api/apps/workspace/manage/`)
-- **Perzistentní uložiště**: Uložené pracovní prostory žijí v `.launchpad-workspaces.json` (cesta přepsatelná přes `LAUNCHPAD_WORKSPACES_FILE`, výchozí `<cwd>/.launchpad-workspaces.json`)
+- **Perzistentní uložiště**: Uložené pracovní prostory žijí v `.devdeck-workspaces.json` (cesta přepsatelná přes `DEVDECK_WORKSPACES_FILE`, výchozí `<cwd>/.devdeck-workspaces.json`)
 - **Atomický zápis**: Uloženo přes dočasný soubor + `rename()`, aby se zabránilo poškození při souběhu
 - **Graciézní odolnost vůči chybám**: Chybějící nebo poškozený JSON se načte jako prázdné uložiště (a při dalším uložení se přepíše); načtené záznamy se sanitizují (nevalidní se odfiltrují)
 - **Datový model**: Rozhraní `Workspace` — `name` (unikátní, case-sensitive), `dirs` (relativní cesty aplikací), volitelný `description`, `createdAt`/`updatedAt` (ISO 8601)
@@ -88,7 +88,7 @@ Launchpad je hybridní webová aplikace, která kombinuje Next.js frontend s Nod
 ### 5. Nastavení a Trvalost (`lib/root.ts`, `app/api/settings/*`)
 - **Rozlišení cesty**: Priorita: query param → localStorage → proměnná prostředí → výchozí
 - **Validace**: Kontroluje, zda cesta existuje a je adresář
-- **Uložiště**: `localStorage.launchpad.root` a `launchpad.lang`
+- **Uložiště**: `localStorage.devdeck.root` a `devdeck.lang`
 - **Řetězec náhrad**: Poskytuje přechodné řešení pro lepší uživatelský zážitek
 
 ### 6. Mezinárodní podpora (`lib/i18n.ts`)
@@ -141,7 +141,7 @@ Launchpad je hybridní webová aplikace, která kombinuje Next.js frontend s Nod
 1. Uživatel zadá cestu do nastavení modalu a klikne na Uložit
 2. UI POSTne na `/api/settings` s tělem `{ value }`
 3. API ověří cestu pomocí `fs.stat()` a `fs.access()`
-4. Při úspěchu: uloží do `localStorage.launchpad.root`
+4. Při úspěchu: uloží do `localStorage.devdeck.root`
 5. UI resetuje a spustí nové objevování aplikací s aktualizovanou cestou
 
 ## Bezpečnostní úvahy
@@ -154,7 +154,7 @@ Všechny operace se souborovým systémem validují, že cesty:
 - Zabraňují útokům typu directory traversal přes kontroly `path.resolve()`
 
 ### Bezpečnost procesů
-- Dětské procesy běží se stejnými oprávněními jako proces Launchpadu
+- Dětské procesy běží se stejnými oprávněními jako proces Devdecku
 - Žádná zvýšená oprávnění nebo únik z izolovaného prostředí
 - stdio je omezen: stdin ignorován, stdout/stderr přečerpány do logů
 - Skupiny procesů se používají pro čisté ukončení
@@ -219,7 +219,7 @@ Rozšiřte konfiguraci Tailwind v `tailwind.config.js`:
 
 ## Poznámky k nasazení
 
-Ačkoli je navrženo pro lokální použití, Launchpad lze nasadit:
+Ačkoli je navrženo pro lokální použití, Devdeck lze nasadit:
 - **Docker**: Zkontejnerizovat s Node.js základním obrazem
 - **Vercel/Netlify**: Jako statický web se serverless funkcemi (API routy)
 - **Tradiční Server**: Node.js server s PM2 nebo systemd

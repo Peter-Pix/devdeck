@@ -127,7 +127,7 @@ export function discoverApps(root: string): AppInfo[] {
     const devScript = pkg.scripts?.dev || '';
     const framework = detectFramework(pkg);
     const configuredPort = portFromScript(devScript);
-    const port = pkg.launchpad?.port ?? configuredPort ?? (framework === 'vite' ? 5173 : framework === 'next' ? 3000 : null);
+    const port = pkg.devdeck?.port ?? configuredPort ?? (framework === 'vite' ? 5173 : framework === 'next' ? 3000 : null);
 
     // Rychlá detekce: proces v ps aux
     let running = runningDirs.has(dir);
@@ -142,7 +142,7 @@ export function discoverApps(root: string): AppInfo[] {
     const portConflict = !running && port !== null && busyPorts.has(port);
     const url = port !== null ? `http://localhost:${port}` : null;
 
-    const lp = pkg.launchpad || {};
+    const lp = pkg.devdeck || {};
     const tags = Array.isArray(lp.tags) ? lp.tags.map(String) : [];
     const workspaces = Array.isArray(lp.workspaces) ? lp.workspaces.map(String) : [];
     const icon = typeof lp.icon === 'string' ? lp.icon : null;

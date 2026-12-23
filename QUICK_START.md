@@ -1,43 +1,56 @@
-# Launchpad — Quick Start
+# Devdeck — Quick Start
 
-Get up and running in under 2 minutes.
+From zero to a working deck of your dev apps in under 2 minutes.
 
-## 1️⃣ Install
+## 1️⃣ Run it
+
 ```bash
-git clone https://github.com/Peter-Pix/launchpad.git
-cd launchpad
-npm install
+npx @piskacek/devdeck
 ```
 
-## 2️⃣ Run
+Or from source:
+
 ```bash
-npm run dev
+git clone https://github.com/Peter-Pix/devdeck.git
+cd devdeck && npm install && npm run dev
 ```
 
-## 3️⃣ Use
-Open [http://localhost:3005](http://localhost:3005) in your browser.
+## 2️⃣ Open it
 
-### First Time Setup
-- Launchpad automatically scans `~/projects` for apps
-- To change the folder: click ⚙️ → enter path → Save
-- Apps appear as cards — click ▶ to start, ⎇ to view logs
+<http://localhost:3005> — the browser opens by itself on macOS.
 
-### Common Actions
-- **Start/Stop app**: Click ▶/✕ on app card
-- **View logs**: Click ⎇ on app card
-- **Search apps**: Press `Ctrl+K` and type
-- **Change language**: Click 🇬🇧/🇨🇿 in header
-- **Open in browser**: Click 🔗 on app card (if URL detected)
-- **Refresh list**: Click ↻ in header
+## 3️⃣ Point it at your projects
 
-### Tips
-- `Esc` closes search/settings/logs
-- Hover over status dots for tooltips
-- Long commit hashes show full hash on hover
-- Workspace buttons (⚡) start/stop groups of apps
-- Footer shows scan path and helpful reminders
+Devdeck scans `~/projects` by default. To change it:
 
-## 📚 Next Steps
-- Read [README.md](README.md) for full feature list
-- Check [docs/en/](docs/en/) for comprehensive guides
-- See [CONTRIBUTING.en.md](docs/en/contributing.md) to contribute
+```bash
+npx @piskacek/devdeck --root ~/code
+```
+
+or click ⚙️ in the header and paste a path (stored in `localStorage`).
+
+Every folder with a `package.json` and a `dev` script becomes a card. Nothing to register.
+
+## Common actions
+
+| Action | How |
+|---|---|
+| Start / stop an app | ▶ / ✕ on the card |
+| Read its logs | `⎇ Log` on the card |
+| Open it in the browser | `Open ↗` (shown when it's up) |
+| Search / jump | `Ctrl+K`, then `Enter` |
+| Start a whole group | workspace buttons in the header |
+| Refresh | `↻` |
+
+## Tips
+
+- `Esc` closes search, settings, and the log drawer.
+- A port number in the card comes from `devdeck.port`, your `dev` script, or the framework default — in that order.
+- Saved workspaces live in `.devdeck-workspaces.json`; set `DEVDECK_WORKSPACES_FILE` to move that file.
+- If a card says "port conflict", something else is squatting on that port — Devdeck tells you instead of starting a broken server.
+
+## Next
+
+- [README.md](README.md) — full feature list
+- [docs/en/](docs/en/) — user guide, architecture, API reference
+- [docs/en/contributing.md](docs/en/contributing.md) — how to contribute

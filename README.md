@@ -1,183 +1,116 @@
-# 🚀 Launchpad
+# 🚀 Devdeck
 
-A central launcher for all your local dev apps. Point it at a folder, and it **auto-discovers** every project with a `package.json` dev script — no manual registry, no config files. See what's running, start/stop apps, stream live logs, and launch whole workspaces with one click.
+**Every local dev app you own, on one deck.**
 
-Built for localhost. Runs entirely on your machine.
+Point Devdeck at a folder. It finds every project with a `dev` script, shows what's running and on which port, starts and stops them with one click, streams the logs, and launches whole groups together. No registry to maintain, no config file to write, no database.
 
-## 📖 Documentation
-
-### Quick Start
-See [QUICK_START.md](QUICK_START.md) for a 30-second setup guide.
-
-### Full Documentation
-Comprehensive documentation is available in both English and Czech:
-
-- **English**: [`docs/en/`](docs/en/)
-  - [User Guide](docs/en/user-guide.md) — How to use Launchpad
-  - [Contributor Guide](docs/en/contributing.md) — How to develop/contribute
-  - [API Reference](docs/en/api-reference.md) — Technical API details
-  - [Architecture](docs/en/architecture.md) — System design overview
-  - [Development Workflow](docs/en/development.md) — Setup and best practices
-  - [Cheat Sheet](docs/en/cheat-sheet.md) — Quick reference
-
-- **Czech**: [`docs/cs/`](docs/cs/)
-  - [Uživatelská příručka](docs/cs/user-guide.md) — Jak používat Launchpad
-  - [Průvodce přispěvatele](docs/cs/contributing.md) — Jak vyvíjet/přispívat
-  - [Referenční příručka API](docs/cs/api-reference.md) — Technické detaily API
-  - [Architektura](docs/cs/architecture.md) — Přehled návrhu systému
-  - [Postup vývoje](docs/cs/development.md) — Nastavení a nejlepší praktiky
-  - [Cheat Sheet](docs/cs/cheat-sheet.md) — Rychlá referencia
-
-### README Languages
-- [`README.md`](README.md) — This file (English)
-- [`README.cs.md`](README.cs.md) — Czech version
-
-## 🚀 Quick Start
+![Devdeck dashboard](docs/screenshot.png)
 
 ```bash
-# Clone the repo
-git clone https://github.com/Peter-Pix/launchpad.git
-cd launchpad
+npx @piskacek/devdeck
+```
 
-# Install dependencies
+Then open <http://localhost:3005>. That's it — it scans `~/projects` unless you tell it otherwise.
+
+[![CI](https://github.com/Peter-Pix/devdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/Peter-Pix/devdeck/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D20.9-brightgreen.svg)](package.json)
+
+---
+
+## Why
+
+If you juggle a dozen side projects, you already know the ritual: `cd` into the right folder, remember the port, guess whether the server is still up, `lsof` something, kill a zombie process, open six terminals. Devdeck replaces all of that with one page that already knows your projects.
+
+It is deliberately boring and local: a Next.js app you run on localhost. It reads your filesystem and your process list. It sends nothing anywhere.
+
+## Install
+
+**npx (no clone needed)**
+
+```bash
+npx @piskacek/devdeck              # port 3005, scans ~/projects
+npx @piskacek/devdeck -p 4000      # different port
+npx @piskacek/devdeck --root ~/code
+```
+
+The first run builds the app once (~30–60 s), after that it starts instantly.
+
+**From source**
+
+```bash
+git clone https://github.com/Peter-Pix/devdeck.git
+cd devdeck
 npm install
-
-# Run it
 npm run dev
 ```
 
-Open [http://localhost:3005](http://localhost:3005) — Launchpad will auto-scan your `~/projects` folder (or change it via ⚙️ settings).
+## Features
 
-## 🔑 Features
+| | |
+|---|---|
+| **Auto-discovery** | Scans a folder for `package.json` with a `dev` script. New projects show up on their own — nothing to register. |
+| **Status at a glance** | Running / stopped / port conflict, per app. Detects the real state from the process list, not from what it last remembered. |
+| **One-click control** | Start (`npm run dev`) and stop — including the whole process tree, so no orphaned dev servers. |
+| **Live logs** | Server-Sent Events stream of stdout/stderr, colour-coded by level, with pause, clear, and download. |
+| **Workspaces** | Group apps and start/stop the group in one click. Stored server-side in `.devdeck-workspaces.json` (atomic writes), editable in the UI. |
+| **Omnibar** | `Ctrl+K` filters by name, folder, tag, framework, or state. `Enter` starts the highlighted app. |
+| **Custom projects path** | Set it in ⚙️ (kept in `localStorage`), or launch with `--root` / `DEVDECK_ROOT`. |
+| **English / Czech UI** | Language toggle in the header, remembered per browser. |
 
-### Auto-discovery
-- Scans chosen directory (default `~/projects`)
-- Finds every project with `package.json` containing a `dev` script
-- Automatically detects new projects — no manual registration
+## How it works
 
-### State & Control
-- See app state: running, stopped, port conflict
-- One-click start (`npm run dev`) or stop
-- Shows port usage and warns on conflicts
+- **Discovery** (`lib/discover.ts`) — one `ps aux` and one `lsof` call for the whole scan, not one per project. Framework is inferred from dependencies. The port comes from `devdeck.port`, the `dev` script, or the framework default.
+- **Process control** (`lib/process.ts`) — spawns `npm run dev` per app, kills the process group, cleans up stale ports, and verifies PID → working directory before touching anything, so a recycled PID never gets killed by mistake.
+- **Live logs** — the server keeps a ring buffer per app and pushes it over SSE; the browser renders it incrementally.
+- **Guard** (`lib/guard.ts`) — every mutating route rejects anything that isn't a loopback request.
 
-### Live Logs
-- Stream stdout/stderr in real time
-- Color-coded log levels (info, warn, error, debug)
-- Pause, download, clear logs
-- Source maps (when available)
+No external database, no background daemon, no telemetry. One Node process.
 
-### Workspaces
-- Define groups of apps to start/stop together
-- Launch/stop entire workspaces with one click
-- **Server-side persistent storage** — custom workspaces saved to `.launchpad-workspaces.json`
-  (atomic write via temp file + rename; sanitized on load; corrupt file handled gracefully)
-- **Full CRUD** — create, update, delete via UI modal ("Spravovat pracovní prostory")
-- Two start forms: `{ dirs: [...] }` (ad-hoc) or `{ name }` (saved workspace)
-- Merged with `package.json`-declared workspaces (`launchpad.workspaces`) — server-side wins
-- `DELETE /api/apps/workspace` stops all running processes in a workspace
-- Storage path overridable via `LAUNCHPAD_WORKSPACES_FILE` env var
+## Requirements
 
-### Configurable Projects Path
-- Click ⚙️ gear icon in top-right
-- Set custom path to projects folder (e.g., `/mnt/code`, `/workspaces`)
-- Saved to `localStorage` — remembers between sessions
-- Fallback: `LAUNCHPAD_ROOT` env → `~/projects`
+- Node **20.9+**
+- **macOS or Linux** — Devdeck uses `ps` and `lsof` for discovery and port checks, so Windows isn't supported yet.
+- A folder of JS/TS projects with `package.json` files.
 
-### Search & Filters (Ctrl+K)
-- Instant filtering by:
-  - Framework (Next.js, Vite, Node, other)
-  - State (running, stopped, offline)
-  - Tags (add `tags` to `package.json`)
-  - Text search (name, directory, tags)
-- Sorting: A–Z, last commit, created date
+## Configuration
 
-### Keyboard Shortcuts
-- `Ctrl+K` — Focus search
-- `Esc` — Close search/settings/logs
-- `Enter` in omnibar — Start selected app
+| Where | Key | Meaning |
+|---|---|---|
+| env | `DEVDECK_ROOT` | Default folder to scan (default `~/projects`) |
+| env | `DEVDECK_WORKSPACES_FILE` | Where saved workspaces live |
+| `package.json` | `devdeck.port` | Port for this app |
+| `package.json` | `devdeck.workspaces` | Workspaces declared by the project itself |
+| `package.json` | `tags` | Free-form tags for filtering |
+| CLI | `--port`, `--root`, `--no-open` | `devdeck --help` for all options |
 
-### Settings (⚙️)
-- **Projects path** — Where Launchpad looks for apps
-- **Auto-open** — Automatically open app in browser after start
-- **Language UI** — English/Czech toggle (next to gear icon)
+Workspaces saved through the UI win over ones declared in `package.json`.
 
-## 🛠️ Development
+## Security
 
-See [CONTRIBUTING.en.md](docs/en/contributing.md) for detailed contributor guide.
+- Localhost-only guard on all mutating endpoints.
+- Project paths are validated before start/stop — no arbitrary directory execution.
+- Nothing leaves your machine: no analytics, no cloud calls, no accounts.
 
-### Architecture
-- **Next.js 16** (App Router) — React 19, TypeScript
-- **Backend API routes** — `/api/apps/*` for app management
-- **Server-Sent Events** — Live log streaming
-- **Local storage** — `localStorage` for settings and language
-- **Zero external DB deps** — All runs in Node.js processes
-
-### Code Structure
-```
-launchpad/
-├── app/                     # Next.js app router (App Router)
-│   ├── api/apps/            # App management API
-│   │   ├── route.ts         #   GET list apps
-│   │   ├── types.ts         #   Shared API types (WorkspaceRequest, StartResult, ...)
-│   │   ├── start/           #   POST start single app
-│   │   ├── kill/            #   POST stop single app
-│   │   ├── health/          #   GET async health-check
-│   │   ├── logs/            #   GET stream/clear/download logs (SSE)
-│   │   └── workspace/       #   Workspace start/stop
-│   │       ├── route.ts     #     GET list / POST start / DELETE stop
-│   │       └── manage/      #     POST CRUD (create/update/delete)
-│   ├── api/settings/        # GET/POST settings
-│   ├── layout.tsx           # Root layout
-│   └── page.tsx             # Main UI (dashboard, omnibar)
-├── lib/                     # Shared utilities
-│   ├── discover.ts          # Auto-discovery (ps + lsof, 30× faster)
-│   ├── workspaces.ts        # Persistent workspace store (CRUD)
-│   ├── process.ts           # Process/spawn/kill helpers
-│   ├── guard.ts             # localhost request guard
-│   ├── i18n.ts              # Internationalization (EN/CZ)
-│   ├── log-level.ts         # Log level detection
-│   └── root.ts              # Root path configuration
-├── tests/                   # Node tests (node --test, 41 total)
-│   ├── workspaces.test.mjs  #   Workspace store CRUD (17 tests)
-│   ├── discover.test.mjs    #   Auto-discovery
-│   ├── process.test.mjs     #   Process/port helpers
-│   └── guard.test.mjs       #   localhost guard
-├── app/globals.css          # Global CSS
-├── public/                  # Static assets (og-image, favicon)
-```
-
-## ✅ Tests
-
-Run with Node's built-in test runner (Node 22+):
+## Development
 
 ```bash
-npm test                  # all tests
-npm run test:workspaces  # workspace store tests only
+npm install
+npm run dev     # next dev on :3005
+npm test        # node --test, no framework
+npm run build
 ```
 
-- **41/41 PASS** across 4 suites — `tests/workspaces.test.mjs` (17), `tests/discover.test.mjs`, `tests/process.test.mjs`, `tests/guard.test.mjs`
-- Workspace store tests cover create/update/delete/get/load, validation, atomic write
-- Uses `LAUNCHPAD_WORKSPACES_FILE` pointing to a temp dir — no touch of real data
+41 tests across discovery, process control, the localhost guard, and the workspace store. Docs live in [`docs/en/`](docs/en/) and [`docs/cs/`](docs/cs/).
 
-## 🛡️ Security & Safety
+## Roadmap
 
-- **Localhost-only guard** — all `/api/apps/*` mutating routes assert the request comes from `localhost` (`lib/guard.ts`)
-- **Project-path validation** — `validateAppDir()` rejects non-project dirs before start/kill
-- **Port conflict detection** — stale port from a killed process detected and cleaned (`lib/process.ts`)
-- **Process-tree kill** — `killAppProcesses()` kills the whole dev process group, no orphans
+- **MCP server** — let coding agents (Claude Code, Cursor, …) list, start, stop and read logs from your dev servers.
+- Remote hosts over SSH.
+- A menu-bar build so it can sit in the tray instead of a browser tab.
 
-## 📝 Conventional Commits
+Ideas and issues are welcome. This project is intentionally small; the bar for a new feature is that it removes a daily annoyance.
 
-We use [Conventional Commits](https://www.conventionalcommits.org/):
-- `feat:` — New feature
-- `fix:` — Bug fix
-- `docs:` — Documentation
-- `refactor:` — Code refactor
-- `test:` — Tests
-- `chore:` — Maintenance
+## License
 
-## 📄 License
-
-MIT — see [LICENSE](LICENSE) file.
-
-© 2026 Peter Piskáček
+MIT © 2026 Peter Piskáček

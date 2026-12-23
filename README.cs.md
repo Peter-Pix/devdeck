@@ -1,187 +1,115 @@
-# 🚀 Launchpad
+# 🚀 Devdeck
 
-Centrální rozcestník pro všechny vaše lokální vývojové aplikace. Automaticky detekuje projekty s `package.json` dev scriptem — žádná ruční konfigurace, žádné registry. Podívejte se, co běží, spusťte/zastavte aplikace, streamujte živé logy a spouštějte celé pracovní prostory jedním klikem.
+**Všechny tvoje lokální dev aplikace na jednom místě.**
 
-Výhradně pro localhost. Běží výhradně na vašem stroji.
+Ukaž Devdecku složku. Sám najde každý projekt s `dev` scriptem, ukáže co běží a na jakém portu, spustí a zastaví je jedním klikem, streamuje logy a umí pustit celou skupinu najednou. Žádný registr, žádný config, žádná databáze.
 
-## 🚀 Rychlý start
+![Devdeck dashboard](docs/screenshot.png)
 
 ```bash
-# Naklonujte repo
-git clone https://github.com/Peter-Pix/launchpad.git
-cd launchpad
+npx @piskacek/devdeck
+```
 
-# Nainstalujte závislosti
+Pak otevři <http://localhost:3005>. To je vše — defaultně skenuje `~/projects`.
+
+[![CI](https://github.com/Peter-Pix/devdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/Peter-Pix/devdeck/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+> English version: [README.md](README.md)
+
+---
+
+## Proč
+
+Když máš rozjetých deset projektů, znáš ten rituál: `cd` do správné složky, vzpomeň si na port, hádej jestli server ještě běží, `lsof`ni to, zabij zombie proces, otevři šest terminálů. Devdeck tohle nahradí jednou stránkou, která tvoje projekty už zná.
+
+Záměrně nudné a lokální: Next.js aplikace na localhostu. Čte filesystem a process list. Nikam nic neposílá.
+
+## Instalace
+
+**npx (bez klonování)**
+
+```bash
+npx @piskacek/devdeck              # port 3005, skenuje ~/projects
+npx @piskacek/devdeck -p 4000      # jiný port
+npx @piskacek/devdeck --root ~/code
+```
+
+První spuštění jednou zbuildí appku (~30–60 s), pak už startuje hned.
+
+**Ze zdroje**
+
+```bash
+git clone https://github.com/Peter-Pix/devdeck.git
+cd devdeck
 npm install
-
-# Spusťte
 npm run dev
 ```
 
-Otevřete [http://localhost:3005](http://localhost:3005) — Launchpad automaticky naskenuje vaši `~/projects` složku (nebo ji můžete změnit přes ⚙️ nastavení).
+## Funkce
 
-## 🔑 Funkce
+| | |
+|---|---|
+| **Auto-discovery** | Skenuje složku a hledá `package.json` s `dev` scriptem. Nové projekty se objeví samy — nic se neregistruje. |
+| **Stav na první pohled** | Běží / zastaveno / konflikt portu, pro každou appku. Stav se čte z process listu, ne z toho, co si appka pamatuje. |
+| **Ovládání jedním klikem** | Start (`npm run dev`) a stop — včetně celého procesního stromu, žádné osiřelé dev servery. |
+| **Živé logy** | SSE stream stdout/stderr, obarvené podle úrovně, s pauzou, smazáním a stažením. |
+| **Workspaces** | Seskup appky a spouštěj/stopuj skupinu jedním klikem. Uložené server-side v `.devdeck-workspaces.json` (atomic zápis), editovatelné v UI. |
+| **Omnibar** | `Ctrl+K` filtruje podle názvu, složky, tagu, frameworku nebo stavu. `Enter` spustí vybranou appku. |
+| **Vlastní cesta k projektům** | V ⚙️ (v `localStorage`), nebo při startu přes `--root` / `DEVDECK_ROOT`. |
+| **UI česky i anglicky** | Přepínač v hlavičce, pamatuje si volbu v prohlížeči. |
 
-### Auto-discovery
-- Prochází zvolený adresář (default `~/projects`)
-- Najde každý projekt s `package.json` obsahující `dev` script
-- Automaticky detekuje nové projekty — žádná ruční registrace
+## Jak to funguje
 
-### Kontrola stavu a správa
-- Zobrazí stav aplikace: běží, zastaveno, konflikt portu
-- Jedním klikem spusťte (`npm run dev`) nebo zastavte aplikaci
-- Zobrazuje využití portů a upozorní na konflikty
+- **Discovery** (`lib/discover.ts`) — jedno `ps aux` a jedno `lsof` pro celý scan, ne pro každý projekt zvlášť. Framework se odvodí ze závislostí. Port z `devdeck.port`, z `dev` scriptu, nebo z defaultu frameworku.
+- **Správa procesů** (`lib/process.ts`) — spouští `npm run dev` per appka, zabíjí celou procesní grupu, čistí stale porty a před zásahem ověří PID → pracovní adresář, takže recyklovaný PID nikdy nezabije omylem.
+- **Živé logy** — server drží ring buffer pro každou appku a posílá ho přes SSE; prohlížeč ho vykresluje inkrementálně.
+- **Guard** (`lib/guard.ts`) — každá mutující routa odmítne cokoli, co není loopback request.
 
-### Živé logy
-- Streamujte stdout/stderr v reálném čase
-- Přehled barevné logy podle úrovni (info, warn, error, debug)
-- Možnost pauzy, stažení, vymazání logů
-- Zdrojové mapování (pokud je dostupné)
+Žádná externí DB, žádný daemon na pozadí, žádná telemetrie. Jeden Node proces.
 
-### Workspaces
-- Definujte skupiny aplikací pro spouštění společně
-- Spusťte/zastavte celý pracovní prostor jedním klikem
-- **Serverové perzistentní úložiště** — vlastní pracovní prostory uložené do `.launchpad-workspaces.json`
-  (atomický zápis přes temp soubor + rename; sanitizace na načtení; poškozený soubor zpracován bez pádu)
-- **Plné CRUD** — vytvořit, upravit, smazat přes UI modal („Spravovat pracovní prostory")
-- Dvě formy startu: `{ dirs: [...] }` (ad-hoc) nebo `{ name }` (uložený workspace)
-- Sloučeno s workspaces deklarovanými v `package.json` (`launchpad.workspaces`) — server má přednost
-- `DELETE /api/apps/workspace` zastaví všechny běžící procesy v pracovním prostoru
-- Cestu úložiště lze přepsat proměnnou `LAUNCHPAD_WORKSPACES_FILE`
+## Požadavky
 
-### Konfigurovatelná cesta k projektům
-- Klikněte na ⚙️ ozubené kolečko v pravém horním rohu
-- Nastavte vlastní cestu k adresáři s projekty (např. `/mnt/code`, `/workspaces`)
-- Uloženo do `localStorage` — pamatuje se mezi sezeními
-- Fallback: proměnná prostředí `LAUNCHPAD_ROOT` → `~/projects`
+- Node **20.9+**
+- **macOS nebo Linux** — Devdeck používá `ps` a `lsof`, Windows zatím nepodporuje.
+- Složka s JS/TS projekty, které mají `package.json`.
 
-### Vyhledávání a filtry (Ctrl+K)
-- Okamžité filtrování podle:
-  - Frameworku (Next.js, Vite, Node, jiné)
-  - Stavu (běží, zastaveno, offline)
-  - Tagy (přidejte `tags` do `package.json`)
-  - Textového vyhledávání (název, adresář, tagy)
-- Řazení: A–Z, poslední commit, datum vytvoření
+## Konfigurace
 
-### Klávesové zkratky
-- `Ctrl+K` — zaměřit vyhledávání (omnibar)
-- `Esc` — zavřít omnibar/nastavení/logy
-- `Enter` v omnibaru — spustit vybranou aplikaci
+| Kde | Klíč | Význam |
+|---|---|---|
+| env | `DEVDECK_ROOT` | Default složka ke skenování (default `~/projects`) |
+| env | `DEVDECK_WORKSPACES_FILE` | Kde žijí uložené workspaces |
+| `package.json` | `devdeck.port` | Port pro tuhle appku |
+| `package.json` | `devdeck.workspaces` | Workspaces deklarované projektem |
+| `package.json` | `tags` | Volné tagy pro filtrování |
+| CLI | `--port`, `--root`, `--no-open` | `devdeck --help` |
 
-### Nastavení (⚙️)
-- **Cesta k projektům** — kde Launchpad hledá aplikace
-- **Auto-otevřít** — po spuštění automaticky otevřít aplikaci v prohlížeči
-- **Jazyk UI** — přepínač Čeština/English (vedle ozubeného kolečka)
+Workspaces uložené přes UI mají přednost před těmi z `package.json`.
 
-## 🛠️ Vývoj a přispívání
+## Bezpečnost
 
-### Architektura
-- **Next.js 16** (App Router) — React 19, TypeScript
-- **Backend API routes** — `/api/apps/*` pro správu aplikací
-- **Server-Sent Events** — živé streamování logů
-- **Lokální úložiště** — `localStorage` pro nastavení a jazyk
-- **Žádná externí závislosti na databázi** — vše běží v procesech Node.js
+- Localhost-only guard na všech mutujících endpointech.
+- Cesty projektů se validují před start/stop — žádné spouštění z libovolného adresáře.
+- Nic neopouští tvůj stroj: žádná analytika, žádná volání do cloudu, žádné účty.
 
-### Struktura kódu
-```
-launchpad/
-├── app/                  # Next.js app router (App Router)
-│   ├── api/apps/         # API pro správu aplikací
-│   │   ├── route.ts      #   GET seznam aplikací
-│   │   ├── types.ts      #   Sdílené API typy (WorkspaceRequest, StartResult, ...)
-│   │   ├── start/        #   POST start jedné aplikace
-│   │   ├── kill/         #   POST stop jedné aplikace
-│   │   ├── health/       #   GET async health-check
-│   │   ├── logs/         #   GET stream/clear/download logů (SSE)
-│   │   └── workspace/    #   Workspace start/stop + CRUD
-│   ├── api/settings/     # GET/POST nastavení
-│   ├── layout.tsx        # kořenový layout
-│   └── page.tsx          # hlavní UI (dashboard, omnibar)
-├── lib/                  # sdílené utility
-│   ├── discover.ts       # auto-discovery (ps + lsof, 30× rychlejší)
-│   ├── workspaces.ts     # perzistentní úložiště pracovních prostorů (CRUD)
-│   ├── process.ts        # pomůcky pro procesy/spawn/kill
-│   ├── guard.ts          # guard na localhost
-│   ├── i18n.ts           # mezinárodní podpora (EN/CZ)
-│   ├── log-level.ts      # detekce úrovně logu
-│   └── root.ts           # konfigurace kořenové cesty
-├── tests/                # testy (node --test, 41 celkem)
-│   ├── workspaces.test.mjs  # CRUD úložiště (17 testů)
-│   ├── discover.test.mjs
-│   ├── process.test.mjs
-│   └── guard.test.mjs
-├── app/globals.css       # globální CSS
-└── public/               # statické soubory (og-image, favicon)
+## Vývoj
+
+```bash
+npm install
+npm run dev     # next dev na :3005
+npm test        # node --test, bez frameworku
+npm run build
 ```
 
-### API reference
-Všechny API endpointy jsou relativní k základné URL a akceptují volitelný query parametr `?root=` pro přepsání výchozí cesty k projektům.
+41 testů nad discovery, správou procesů, localhost guardem a workspace storem. Dokumentace v [`docs/cs/`](docs/cs/) a [`docs/en/`](docs/en/).
 
-#### GET `/api/apps`
-Vrátí seznam všech detekovaných aplikací s jejich metadatami.
+## Roadmapa
 
-#### GET `/api/apps/logs/stream?dir=<urlencoded>`
-Streamuje živé logy pro danou aplikaci přes Server-Sent Events.
+- **MCP server** — ať coding agenti (Claude Code, Cursor, …) umí vypsat, spustit, zastavit a číst logy tvých dev serverů.
+- Remote hosty přes SSH.
+- Menu-bar build, ať to může sedět v tray místo v kartě prohlížeče.
 
-#### POST `/api/apps/start`
-Spustí aplikaci (očekává `{ dir: string }` v těle).
+## Licence
 
-#### POST `/api/apps/kill`
-Zastaví běžící aplikaci.
-
-#### POST `/api/apps/logs/clear`
-Vymaže logy pro danou aplikaci.
-
-#### GET `/api/apps/logs/download?dir=<urlencoded>`
-Stáhne logy jako plain text soubor.
-
-#### GET `/api/settings`
-Vrátí aktuálně nakonfigurovanou cestu k projektům.
-
-#### POST `/api/settings`
-Validuje a uloží novou cestu k projektům (očekává `{ value: string }`).
-
-### Přispívání
-1. Forkněte repozitář
-2. Vytvořte větev: `git checkout -b feature/název-feature`
-3. Proveďte změny
-4. Dodržte formát commitů: `typ: popis` (feat, fix, docs, refactor, test, chore)
-5. Otestujte lokálně: `npm run dev`
-6. Odeslat pull request
-
-### Vývojové prostředí
-- **Node.js ≥20** (doporučeno LTS)
-- **npm ≥10**
-- Žádné další závislosti kromě těch v `package.json`
-
-### Testování
-- Spusťte vývojový server: `npm run dev`
-- Otevřete [http://localhost:3005](http://localhost:3005)
-- Testujte funkce: přidání projektu, spuštění/zastavení, logy, nastavení
-
-## 📝 Pravidla a konvence
-
-### Commit zprávy
-Používejte konvenční commit zprávy:
-- `feat:` — nová funkce
-- `fix:` — oprava chyby
-- `docs:` — dokumentace
-- `refactor:` — refaktorování bez změn funkcionality
-- `test:` — testy
-- `chore:` — údržba, build, závislosti
-
-### Struktura projektu
-- Pracovní adresář pro aplikace je konfigurovatelný (viz nastavení)
-- Žádné velké binární soubory v repozitáři
-- Všechny konfigurace by měly být v kódu nebo proměnných prostředí
-
-### Bezpečnost
-- Launchpad je určen **pouze pro lokální použití**
-- Nenainstalovávejte jej na veřejně přístupné servery
-- Neukládejte citlivé informace do názvů projektů nebo cest
-
-## 📄 Licence
-
-MIT License — viz soubor `LICENSE` pro detaily.
-
-© 2026 Peter Piskáček
+MIT © 2026 Peter Piskáček

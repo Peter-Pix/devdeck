@@ -1,50 +1,59 @@
-# Launchpad — Roadmapa
+# Devdeck — Roadmap
 
-> Stav: Funkční rozcestník. Auto-discovery, status, spuštění, omnibar (Ctrl+K), workspaces, live logy, konfigurovatelná cesta k projektům. Next.js 16 + React 19 + TS, port 3005.
+> Stav: funkční, publikovatelné. Auto-discovery, status, start/stop, omnibar (Ctrl+K), workspaces, live logy, konfigurovatelná cesta, EN/CZ UI. Next.js 16 + React 19 + TS, port 3005.
 
 ## Co to je
-Centrální rozcestník pro všechny aplikace v zvoleném adresáři (default `~/projects`). Automaticky detekuje nové aplikace (package.json s dev scriptem), ukazuje stav, spouští/zastavuje, streamuje live logy.
 
-## Cíl
-Zpevnit základy, odstranit technický dluh a zlepšit vnímání projektu (marketing). Workspaces feature je hotová a otestovaná (17/17), ale **zatím necommitnutá** — nejvyšší priorita je ji pojistit do gitu.
+Centrální rozcestník pro všechny aplikace ve zvoleném adresáři (default `~/projects`). Automaticky detekuje nové aplikace (`package.json` s `dev` scriptem), ukazuje stav, spouští/zastavuje, streamuje live logy.
 
----
+## Strategie
 
-## Fáze A: Základ — pojistit hotovou práci (CRITICAL)
+Devdeck **není produkt na prodej**. Je to open-source nástroj (MIT) s jedním cílem: dostat hvězdy a pozornost, a pak sloužit jako páka — proof-of-work v obsahu, vstupní bod do agenturní nabídky, ukázka řemesla. Monetizace se řeší na úrovni služeb a obsahu, ne prodejem téhle appky.
 
-> Nejdřív commitnout rozrobenou workspaces feature, ať nepřijdeme o hodiny práce. Tohle odemyká vše ostatní.
-
-- [x] Commitnout workspaces feature: `git add lib/workspaces.ts app/api/apps/workspace/app/api/apps/workspace/manage/ tests/` + `git commit -m "feat: server-side perzistentní workspaces (CRUD API + stop)"` — ověřit, že zbývající diff je jen UI/dokumentace (5 min)
-- [x] Commitnout UI + i18n + dokumentaci: `git add app/ docs/ lib/i18n.ts lib/discover.ts .gitignore package.json` + `git commit -m "feat: workspace UI modal + i18n + user-guide"` — ověřit working tree je čistý (5 min)
-- [x] Ověřit čistý stav: `git status` prázdný + `npm test` (17/17 PASS) + `npx tsc --noEmit` exit 0 (5 min)
-
-## Fáze B: Funkce — odstranit technický dluh
-
-- [x] Vytvořit `app/api/apps/types.ts` se sdílenými typy pro API routes (WorkspaceRequest, WorkspaceResponse, StartResult, DeleteResult) + `errorMessage(err: unknown)` helper (5 min)
-- [x] Nahradit `any` v `app/api/apps/workspace/manage/route.ts`: `body: any` → typovaný `WorkspaceRequest`, `catch (e: any)` → `unknown` + `errorMessage()` (5 min)
-- [x] Nahradit `any` v `app/api/apps/workspace/route.ts`: `body: any`, `Record<string, any>`, `catch (e: any)` → typované verze (5 min)
-^- [x] Přidat unit testy pro `lib/discover.ts` — `tests/discover.test.mjs`: mock adresář s package.json (next/vite/node), ověřit `discoverApps()` vrací správný framework + devScript (5 min)
-- [x] Přidat unit testy pro `lib/process.ts` — `tests/process.test.mjs`: `isPortBusy`, `killAppProcesses`, `validateAppDir` (valid/invalid dir) (5 min)
-- [x] Přidat unit testy pro `lib/guard.ts` — `tests/guard.test.mjs`: `assertLocalhost` s mock Request (localhost ok, non-localhost → 403) (5 min)
-- [x] Ověřit vše: `npm test` (všechny testy PASS) + `npx tsc --noEmit` exit 0 + `npm run build` PASS (5 min)
-
-## Fáze C: Marketing — zlepšit vnímání projektu
-
-- [x] Přidat OG metadata do `app/layout.tsx`: `og:title`, `og:description`, `og:image` (odkaz na `/og-image.png`), `og:url`, `twitter:card` (5 min)
-- [x] Vytvořit OG image `public/og-image.png` (1200×630, dark + gold akcent, název Launchpad + tagline) — přes skript nebo nástroj (5 min)
-- [x] Dynamický `<html lang>` v `app/layout.tsx` — podle i18n jazyka (en/cs) místo pevného `lang="en"` (5 min)
-- [x] Odstranit default Next.js SVG z `public/` — odstraněny `file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg` (dead weight); vlastní favicon už je `app/favicon.ico` (5 min)
-- [x] Vytvořit vlastní favicon `app/icon.png` (Launchpad ikona, 32×32) + odstranit default `app/favicon.ico` (5 min)
-- [x] Ověřit build + `/og-image.png` HTTP 200 + og:image v HTML + favicon funguje (5 min)
-
-## Fáze D: Dokumentace — maintainability
-
-- [x] Synchronizovat `docs/en/architecture.md` s novým `lib/workspaces.ts` + `app/api/apps/workspace/manage/` + `tests/` (5 min)
-- [x] Synchronizovat `docs/cs/architecture.md` — stejné doplnění workspaces + manage route (5 min)
-- [x] Ověřit README.md odpovídá realitě (workspaces CRUD, API, tests — už částečně vylepšeno Archivistem) + opravit odchylky — ověřeno: 41/41 testů, 17 workspaces testů, struktura kódu odpovídá (5 min)
-- [x] Commitnout Fázi B–D logicky (refactor / test / feat(og) / docs) — final `git status` čistý (5 min)
+Z toho plyne prioritizace: **přístupnost a dojem > funkce**.
 
 ---
+
+## Hotovo
+
+### Fáze 0: Zpřístupnit (hotovo 23. 12. 2026)
+- [x] Přejmenovat projekt `launchpad` → `devdeck` (kód, docs, env `DEVDECK_*`, `devdeck.port`, `devdeck.workspaces`, `.devdeck-workspaces.json`, `devdeck.lang`, `devdeck.root`)
+- [x] Publikovatelný balíček `@piskacek/devdeck` (bez `private`, `files`, `engines`, `bin`, `repository`, `keywords`)
+- [x] CLI `bin/devdeck.mjs` — `npx @piskacek/devdeck`, `--port`, `--root`, `--no-open`, lazy build při prvním spuštění, auto-výběr volného portu
+- [x] Next 16.3.1 → 16.5.3 (kritické advisories), `npm audit` čistý
+- [x] README přepsaný: hero screenshot, `npx` install, tabulka funkcí, sekce Security/Roadmap
+- [x] Screenshot `docs/screenshot.png` (1440×900, demo dataset — žádné reálné projekty)
+- [x] OG image + favicon přegenerované na nové jméno, EN tagline
+- [x] CI (`.github/workflows/ci.yml`) — Node 20/22/24, typecheck + testy + build
+- [x] UX fix: UI ukazuje skutečný root serveru (`/api/settings`), ne zavádějící `~/projects`
+
+### Základy (srpen 2026)
+- [x] Server-side perzistentní workspaces (CRUD API + stop, atomic write)
+- [x] Workspace UI modal + i18n + user guide
+- [x] Sdílené API typy, pryč s `any` v routes
+- [x] Unit testy: discover, process, guard, workspaces (41/41)
+- [x] OG metadata, dynamický `<html lang>`, vlastní favicon
+
+## Další
+
+### Fáze 1: MCP server
+- [ ] `devdeck mcp` — stdio MCP server nad existujícím API
+- [ ] Tooly: `list_apps`, `start_app`, `stop_app`, `restart_app`, `get_logs`, `health`
+- [ ] `docs/en/mcp.md` + příklad zapojení do Claude Code / Cursor
+- [ ] README sekce "Give your agent hands on your dev servers"
+
+### Fáze 2: Distribuce
+- [ ] Přejmenovat GitHub repo `launchpad` → `devdeck` (redirecty zůstanou)
+- [ ] `npm publish` pod `@piskacek` scope (potřebuje `npm login`)
+- [ ] Social preview obrázek na GitHubu (nastavení repa, ne soubor)
+- [ ] Show HN + r/webdev + r/selfhosted + awesome-listy
+- [ ] Krátké demo GIF (20 s) do README
+
+### Fáze 3: Volitelné, jen když to někoho zajímá
+- [ ] Remote hosty přes SSH
+- [ ] Menu-bar build (Tauri)
+- [ ] Windows podpora (nahradit `ps`/`lsof` za `netstat`/WMI)
+- [ ] Sdílené configy týmů
 
 ## Blokery
-- **Workspaces feature necommitnutá** — Fáze A (commit) má nejvyšší prioritu, dokud není hotová, hrozí ztráta práce.
+- Žádné. Repo je čisté, testy zelené.

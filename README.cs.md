@@ -7,7 +7,7 @@ Ukaž Devdecku složku. Sám najde každý projekt s `dev` scriptem, ukáže co 
 ![Devdeck dashboard](docs/screenshot.png)
 
 ```bash
-npx @piskacek/devdeck
+npx @peterpix/devdeck
 ```
 
 Pak otevři <http://localhost:3005>. To je vše — defaultně skenuje `~/projects`.
@@ -30,9 +30,9 @@ Záměrně nudné a lokální: Next.js aplikace na localhostu. Čte filesystem a
 **npx (bez klonování)**
 
 ```bash
-npx @piskacek/devdeck              # port 3005, skenuje ~/projects
-npx @piskacek/devdeck -p 4000      # jiný port
-npx @piskacek/devdeck --root ~/code
+npx @peterpix/devdeck              # port 3005, skenuje ~/projects
+npx @peterpix/devdeck -p 4000      # jiný port
+npx @peterpix/devdeck --root ~/code
 ```
 
 První spuštění jednou zbuildí appku (~30–60 s), pak už startuje hned.

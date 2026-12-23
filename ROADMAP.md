@@ -18,8 +18,8 @@ Z toho plyne prioritizace: **přístupnost a dojem > funkce**.
 
 ### Fáze 0: Zpřístupnit (hotovo 23. 12. 2026)
 - [x] Přejmenovat projekt `launchpad` → `devdeck` (kód, docs, env `DEVDECK_*`, `devdeck.port`, `devdeck.workspaces`, `.devdeck-workspaces.json`, `devdeck.lang`, `devdeck.root`)
-- [x] Publikovatelný balíček `@piskacek/devdeck` (bez `private`, `files`, `engines`, `bin`, `repository`, `keywords`)
-- [x] CLI `bin/devdeck.mjs` — `npx @piskacek/devdeck`, `--port`, `--root`, `--no-open`, lazy build při prvním spuštění, auto-výběr volného portu
+- [x] Publikovatelný balíček `@peterpix/devdeck` (bez `private`, `files`, `engines`, `bin`, `repository`, `keywords`)
+- [x] CLI `bin/devdeck.mjs` — `npx @peterpix/devdeck`, `--port`, `--root`, `--no-open`, lazy build při prvním spuštění, auto-výběr volného portu
 - [x] Next 16.3.1 → 16.5.3 (kritické advisories), `npm audit` čistý
 - [x] README přepsaný: hero screenshot, `npx` install, tabulka funkcí, sekce Security/Roadmap
 - [x] Screenshot `docs/screenshot.png` (1440×900, demo dataset — žádné reálné projekty)
@@ -44,7 +44,7 @@ Z toho plyne prioritizace: **přístupnost a dojem > funkce**.
 
 ### Fáze 2: Distribuce
 - [ ] Přejmenovat GitHub repo `launchpad` → `devdeck` (redirecty zůstanou)
-- [ ] `npm publish` pod `@piskacek` scope (potřebuje `npm login`)
+- [x] `npm publish` pod `@peterpix` scope
 - [ ] Social preview obrázek na GitHubu (nastavení repa, ne soubor)
 - [ ] Show HN + r/webdev + r/selfhosted + awesome-listy
 - [ ] Krátké demo GIF (20 s) do README

@@ -2,9 +2,9 @@
 /**
  * devdeck CLI — spustí Devdeck dashboard (Next.js) na localhostu.
  *
- *   npx @piskacek/devdeck            # port 3005, root ~/projects
- *   npx @piskacek/devdeck -p 4000    # vlastní port
- *   npx @piskacek/devdeck --root ~/code --no-open
+ *   npx @peterpix/devdeck            # port 3005, root ~/projects
+ *   npx @peterpix/devdeck -p 4000    # vlastní port
+ *   npx @peterpix/devdeck --root ~/code --no-open
  *
  * Při prvním spuštění se buildí (jednorázově, ~30–60 s), pak už jen start.
  */
@@ -115,7 +115,7 @@ function resolveNextBin() {
   try {
     return require.resolve('next/dist/bin/next');
   } catch {
-    fail('Next.js not found. Run `npm install` first, or use `npx @piskacek/devdeck`.');
+    fail('Next.js not found. Run `npm install` first, or use `npx @peterpix/devdeck`.');
   }
 }
 

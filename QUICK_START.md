@@ -5,7 +5,7 @@ From zero to a working deck of your dev apps in under 2 minutes.
 ## 1️⃣ Run it
 
 ```bash
-npx @piskacek/devdeck
+npx @peterpix/devdeck
 ```
 
 Or from source:
@@ -24,7 +24,7 @@ cd devdeck && npm install && npm run dev
 Devdeck scans `~/projects` by default. To change it:
 
 ```bash
-npx @piskacek/devdeck --root ~/code
+npx @peterpix/devdeck --root ~/code
 ```
 
 or click ⚙️ in the header and paste a path (stored in `localStorage`).

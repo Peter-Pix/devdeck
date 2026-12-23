@@ -7,7 +7,7 @@ Point Devdeck at a folder. It finds every project with a `dev` script, shows wha
 ![Devdeck dashboard](docs/screenshot.png)
 
 ```bash
-npx @piskacek/devdeck
+npx @peterpix/devdeck
 ```
 
 Then open <http://localhost:3005>. That's it — it scans `~/projects` unless you tell it otherwise.
@@ -29,9 +29,9 @@ It is deliberately boring and local: a Next.js app you run on localhost. It read
 **npx (no clone needed)**
 
 ```bash
-npx @piskacek/devdeck              # port 3005, scans ~/projects
-npx @piskacek/devdeck -p 4000      # different port
-npx @piskacek/devdeck --root ~/code
+npx @peterpix/devdeck              # port 3005, scans ~/projects
+npx @peterpix/devdeck -p 4000      # different port
+npx @peterpix/devdeck --root ~/code
 ```
 
 The first run builds the app once (~30–60 s), after that it starts instantly.

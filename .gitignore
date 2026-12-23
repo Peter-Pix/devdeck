@@ -40,11 +40,14 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# launchpad
-.launchpad.log
-.launchpad-server.log
-launchpad.log
+# devdeck
+.devdeck.log
+.devdeck-server.log
+devdeck.log
 *.log
 
-# launchpad workspace store (user data)
-.launchpad-workspaces.json
+# devdeck workspace store (user data)
+.devdeck-workspaces.json
+
+# npm pack output
+*.tgz

@@ -1,24 +1,63 @@
 {
-  "name": "launchpad",
+  "name": "@piskacek/devdeck",
   "version": "0.1.0",
-  "private": true,
+  "description": "Your local dev apps on one deck — auto-discovery, one-click start/stop, live logs, workspaces. Runs entirely on localhost.",
+  "keywords": [
+    "devtools",
+    "local-development",
+    "dev-server",
+    "launcher",
+    "dashboard",
+    "process-manager",
+    "developer-experience",
+    "nextjs",
+    "localhost"
+  ],
+  "license": "MIT",
+  "author": "Peter Piskáček",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Peter-Pix/devdeck.git"
+  },
+  "homepage": "https://github.com/Peter-Pix/devdeck#readme",
+  "bugs": {
+    "url": "https://github.com/Peter-Pix/devdeck/issues"
+  },
+  "bin": {
+    "devdeck": "bin/devdeck.mjs"
+  },
+  "files": [
+    "app",
+    "lib",
+    "public",
+    "bin",
+    ".next",
+    "!.next/cache",
+    "next.config.ts",
+    "tsconfig.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "dev": "next dev -p 3005",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3005",
     "test": "node --test tests/*.test.mjs",
-    "test:workspaces": "node --test tests/workspaces.test.mjs"
-  },
+    "test:workspaces": "node --test tests/workspaces.test.mjs",
+    "prepublishOnly": "npm run build && npm test"  },
   "dependencies": {
-    "next": "16.3.1",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
-  },
-  "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "sharp": "^0.35.3",
+    "next": "^16.5.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
     "typescript": "^5"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.3"
   }
 }

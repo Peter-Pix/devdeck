@@ -17,7 +17,7 @@ cd devdeck && npm install && npm run dev
 
 ## 2️⃣ Open it
 
-<http://localhost:3005> — the browser opens by itself on macOS.
+<http://127.0.0.1:3005> — the browser opens by itself on macOS.
 
 ## 3️⃣ Point it at your projects
 

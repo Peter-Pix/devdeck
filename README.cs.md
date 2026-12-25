@@ -10,7 +10,7 @@ Ukaž Devdecku složku. Sám najde každý projekt s `dev` scriptem, ukáže co 
 npx @peterpix/devdeck
 ```
 
-Pak otevři <http://localhost:3005>. To je vše — defaultně skenuje `~/projects`.
+Pak otevři <http://127.0.0.1:3005>. To je vše — defaultně skenuje `~/projects`.
 
 [![CI](https://github.com/Peter-Pix/devdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/Peter-Pix/devdeck/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

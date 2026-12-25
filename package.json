@@ -1,6 +1,6 @@
 {
   "name": "@peterpix/devdeck",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Your local dev apps on one deck — auto-discovery, one-click start/stop, live logs, workspaces. Runs entirely on localhost.",
   "keywords": [
     "devtools",

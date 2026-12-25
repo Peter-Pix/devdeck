@@ -10,7 +10,7 @@ Point Devdeck at a folder. It finds every project with a `dev` script, shows wha
 npx @peterpix/devdeck
 ```
 
-Then open <http://localhost:3005>. That's it — it scans `~/projects` unless you tell it otherwise.
+Then open <http://127.0.0.1:3005>. That's it — it scans `~/projects` unless you tell it otherwise.
 
 [![CI](https://github.com/Peter-Pix/devdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/Peter-Pix/devdeck/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

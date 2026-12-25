@@ -21,6 +21,7 @@ const require = createRequire(import.meta.url);
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PKG = require(join(PKG_ROOT, 'package.json'));
 const DEFAULT_PORT = 3005;
+const LOOPBACK_HOST = '127.0.0.1';
 
 const HELP = `devdeck ${PKG.version} — your local dev apps on one deck
 
@@ -91,7 +92,7 @@ function fail(msg) {
 /** Vrací true, pokud je port obsazený. */
 function portBusy(port) {
   return new Promise((resolve) => {
-    const sock = createConnection({ port, host: '127.0.0.1' });
+    const sock = createConnection({ port, host: LOOPBACK_HOST });
     const done = (busy) => {
       sock.destroy();
       resolve(busy);
@@ -172,13 +173,13 @@ async function main() {
 
   ensureBuilt();
 
-  const child = spawn(process.execPath, [resolveNextBin(), 'start', '-p', String(port)], {
+  const child = spawn(process.execPath, [resolveNextBin(), 'start', '-H', LOOPBACK_HOST, '-p', String(port)], {
     cwd: PKG_ROOT,
     stdio: 'inherit',
     env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
   });
 
-  const url = `http://localhost:${port}`;
+  const url = `http://${LOOPBACK_HOST}:${port}`;
   const ready = await waitForServer(port);
   if (ready) {
     console.log(`\n  ▶  devdeck running at ${url}`);
